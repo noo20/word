@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>スライド単語帳｜古典単語315 ＆ 英語句動詞100</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --washi: #f7f4ee;
+      --card-bg: #fffdf9;
+      --ink: #1f242d;
+      --indigo: #2c4364;
+      --indigo-soft: #e9eef5;
+      --vermilion: #c84b31;
+      --vermilion-soft: #fbeae6;
+      --matcha: #2d6a4f;
+      --matcha-soft: #e6f4ed;
+      --gold: #c98a1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background-color: var(--washi);
+      background-image:
+        radial-gradient(rgba(44, 67, 100, 0.04) 1px, transparent 1px),
+        radial-gradient(rgba(200, 75, 49, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--ink);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-mincho {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+    }
+
+    /* Mastery Gradient Bar */
+    .mastery-gradient-bar {
+      background: linear-gradient(90deg, #e05246 0%, #f59e0b 32%, #84cc16 64%, #10b981 84%, #0f766e 100%);
+    }
+
+    /* 3D Card Flip */
+    .card-scene {
+      perspective: 1200px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .card-draggable {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      cursor: grab;
+    }
+
+    .card-draggable:active {
+      cursor: grabbing;
+    }
+
+    .card-draggable.animating {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(44, 67, 100, 0.12);
+      box-shadow:
+        0 14px 32px -12px rgba(31, 36, 45, 0.14),
+        0 2px 6px rgba(31, 36, 45, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #fffdf9 0%, #f9f6ef 100%);
+    }
+
+    /* Card Top Accent Strip (reflects mastery level gradient) */
+    .card-accent-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      transition: background 0.3s ease;
+    }
+
+    /* Swipe Stamp Overlays */
+    .swipe-stamp {
+      position: absolute;
+      top: 1.5rem;
+      z-index: 20;
+      padding: 0.35rem 0.9rem;
+      border-radius: 0.65rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.08s linear;
+    }
+
+    .stamp-known {
+      left: 1.25rem;
+      color: var(--matcha);
+      border: 2.5px solid var(--matcha);
+      background: rgba(230, 244, 237, 0.92);
+      transform: rotate(-8deg);
+    }
+
+    .stamp-review {
+      right: 1.25rem;
+      color: var(--vermilion);
+      border: 2.5px solid var(--vermilion);
+      background: rgba(251, 234, 230, 0.92);
+      transform: rotate(8deg);
+    }
+
+    /* Behind stack card */
+    .stack-card-behind {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.5rem;
+      background: #f3efe6;
+      border: 1px solid rgba(44, 67, 100, 0.09);
+      transform: translateY(10px) scale(0.955);
+      opacity: 0.85;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* Red sheet mask in list view */
+    .red-sheet-masked {
+      background-color: #d9534f;
+      color: transparent !important;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .red-sheet-masked:hover {
+      background-color: #c93f3b;
+    }
+
+    /* Illustration frame */
+    .illust-box {
+      background: radial-gradient(circle at 30% 25%, #fffdf9 0%, #efe8da 100%);
+      border: 1px solid rgba(44, 67, 100, 0.14);
+    }
+
+    /* Hide scrollbar for filter chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#f7f4ee]/90 backdrop-blur-md border-b border-slate-900/10">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="brand-icon" class="w-8 h-8 rounded-lg bg-[#2c4364] text-[#fffdf9] flex items-center justify-center font-mincho font-bold text-base shrink-0 shadow-sm transition-colors">
+          古
+        </div>
+        <div class="flex flex-col min-w-0">
+          <select id="deck-switcher" aria-label="単語帳を切り替え" class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 bg-transparent pr-1 focus:outline-none cursor-pointer truncate">
+            <option value="kobun">古典単語315</option>
+            <option value="phrasal">英語句動詞100</option>
+          </select>
+          <p id="brand-subtitle" class="text-[10px] text-slate-500 leading-none hidden sm:block truncate">パーフェクト全収録（No.1〜315）</p>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav class="flex items-center bg-slate-200/70 p-1 rounded-xl shrink-0" aria-label="表示切替">
+        <button id="tab-study" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#2c4364] shadow-sm flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>カード</span>
+        </button>
+        <button id="tab-list" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="list" class="w-3.5 h-3.5"></i>
+          <span>一覧</span>
+        </button>
+      </nav>
+
+      <!-- Mastery Pill & Settings/Reset -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex flex-col items-end gap-0.5">
+          <div class="flex items-center gap-1.5">
+            <span id="header-due-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold tabular-nums">復習 0</span>
+            <span id="header-mastery" class="text-xs font-extrabold text-slate-800 tabular-nums">暗記度 0%</span>
+          </div>
+          <div class="w-20 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+            <div id="header-mastery-bar" class="h-full mastery-gradient-bar rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="btn-open-reset" type="button" title="復習テスト・リセット" aria-label="復習テスト・リセット" class="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col">
+
+    <!-- ==================== STUDY VIEW ==================== -->
+    <section id="view-study" class="flex-1 flex flex-col gap-3">
+      <!-- Compact Filter & Controls Bar -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <select id="filter-range" aria-label="番号範囲" class="text-xs font-semibold bg-white border border-slate-300/80 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2c4364]/30 shrink-0">
+            <option value="all">全範囲 (1〜315)</option>
+            <optgroup label="品詞・分野別">
+              <option value="290-315">敬語（290〜315）</option>
+              <option value="1-38,165-193">動詞（1〜38・165〜193）</option>
+              <option value="39-83,194-228">形容詞（39〜83・194〜228）</option>
+              <option value="84-97,229-241">形容動詞（84〜97・229〜241）</option>
+              <option value="98-128,242-278">名詞・代名詞（98〜128・242〜278）</option>
+              <option value="129-164,279-289">副詞・呼応（129〜164・279〜289）</option>
+            </optgroup>
+            <optgroup label="50語ごと">
+              <option value="1-50">No. 1〜50</option>
+              <option value="51-100">No. 51〜100</option>
+              <option value="101-150">No. 101〜150</option>
+              <option value="151-200">No. 151〜200</option>
+              <option value="201-250">No. 201〜250</option>
+              <option value="251-315">No. 251〜315</option>
+            </optgroup>
+            <optgroup label="PDF Unit別（15語ずつ）">
+              <option value="1-15">Unit 1（1〜15）</option>
+              <option value="16-30">Unit 2（16〜30）</option>
+              <option value="31-45">Unit 3（31〜45）</option>
+              <option value="46-60">Unit 4（46〜60）</option>
+              <option value="61-75">Unit 5（61〜75）</option>
+              <option value="76-90">Unit 6（76〜90）</option>
+              <option value="91-105">Unit 7（91〜105）</option>
+              <option value="106-120">Unit 8（106〜120）</option>
+              <option value="121-135">Unit 9（121〜135）</option>
+              <option value="136-150">Unit 10（136〜150）</option>
+              <option value="151-165">Unit 11（151〜165）</option>
+              <option value="166-180">Unit 12（166〜180）</option>
+              <option value="181-195">Unit 13（181〜195）</option>
+              <option value="196-210">Unit 14（196〜210）</option>
+              <option value="211-225">Unit 15（211〜225）</option>
+              <option value="226-240">Unit 16（226〜240）</option>
+              <option value="241-255">Unit 17（241〜255）</option>
+              <option value="256-270">Unit 18（256〜270）</option>
+              <option value="271-285">Unit 19（271〜285）</option>
+              <option value="286-300">Unit 20（286〜300）</option>
+              <option value="301-315">Unit 21（301〜315）</option>
+            </optgroup>
+          </select>
+
+          <select id="filter-status" aria-label="出題モード・絞り込み" class="text-xs font-semibold bg-white border border-slate-300/80 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2c4364]/30 shrink-0">
+            <option value="smart">おすすめ（復習ミックス）</option>
+            <option value="due">復習どきのみ</option>
+            <option value="all">すべて</option>
+            <option value="unseen">未学習のみ (Lv.0)</option>
+            <option value="low">うろ覚え (Lv.1〜2)</option>
+            <option value="mid">定着中 (Lv.3〜4)</option>
+            <option value="mastered">完全暗記 (Lv.5)</option>
+            <option value="starred">★ お気に入りのみ</option>
+          </select>
+
+          <button id="btn-direction" type="button" class="text-xs font-semibold bg-white border border-slate-300/80 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1 shrink-0">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-[#2c4364]"></i>
+            <span id="direction-label">単語 → 意味</span>
+          </button>
+
+          <button id="btn-shuffle" type="button" class="text-xs font-semibold bg-white border border-slate-300/80 rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1 shrink-0">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            <span id="shuffle-label">番号順</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-2 bg-slate-200/80 rounded-full overflow-hidden">
+            <div id="deck-progress-bar" class="h-full bg-[#2c4364] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="deck-counter" class="text-xs font-bold text-slate-600 tabular-nums shrink-0">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Card Deck Container -->
+      <div id="deck-stage" class="relative h-[410px] sm:h-[445px] w-full max-w-md mx-auto flex items-center justify-center my-1">
+        <!-- Behind Card Preview -->
+        <div id="stack-behind" class="stack-card-behind"></div>
+
+        <!-- Active Swipeable & Flippable Card -->
+        <div id="card-scene" class="card-scene relative w-full h-[410px] sm:h-[445px] z-10">
+          <div id="card-draggable" class="card-draggable">
+            <!-- Swipe Stamps -->
+            <div id="stamp-known" class="swipe-stamp stamp-known">覚えた！</div>
+            <div id="stamp-review" class="swipe-stamp stamp-review">もう一度</div>
+
+            <div id="card-inner" class="card-inner">
+              <!-- FRONT FACE -->
+              <div class="card-face p-5 sm:p-6 pt-6 justify-between">
+                <div id="front-accent-strip" class="card-accent-strip bg-slate-200"></div>
+
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span id="front-num" class="px-2.5 py-0.5 rounded-full bg-[#e9eef5] text-[#2c4364] text-xs font-bold tabular-nums">No. 1</span>
+                      <span id="front-level-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold">Lv.0 未学習</span>
+                      <span id="front-due-pill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300/60"></span>
+                    </div>
+                    <!-- 5-Step Mastery Gradient Meter -->
+                    <div id="front-mastery-meter" class="flex items-center gap-1" aria-label="暗記度メーター"></div>
+                  </div>
+
+                  <button id="btn-star-front" type="button" aria-label="お気に入り切替" class="p-2 -m-1 rounded-full text-slate-300 hover:text-amber-500 transition-colors shrink-0">
+                    <i data-lucide="star" class="w-5 h-5"></i>
+                  </button>
+                </div>
+
+                <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-2 gap-3">
+                  <span id="front-mode-hint" class="text-[11px] font-semibold tracking-widest uppercase text-slate-400">古文単語</span>
+                  <div id="front-text" class="font-mincho text-4xl sm:text-5xl font-bold text-slate-900 tracking-wide leading-snug break-words">
+                    見る
+                  </div>
+
+                  <!-- Optional Visual Hint Area on Front -->
+                  <div id="front-hint-area" class="hidden flex flex-col items-center gap-1.5 mt-1 animate-fade">
+                    <div id="front-hint-svg" class="illust-box w-20 h-20 rounded-2xl p-1.5 flex items-center justify-center shadow-xs"></div>
+                    <span id="front-hint-caption" class="text-[11px] font-semibold text-[#2c4364] bg-[#e9eef5]/80 px-2.5 py-0.5 rounded-full"></span>
+                  </div>
+
+                  <div class="flex items-center justify-center gap-2 mt-1">
+                    <button id="btn-speak-front" type="button" title="英語を発音" aria-label="英語を発音" class="hidden px-3 py-1 rounded-full text-xs font-semibold text-[#2c4364] bg-[#e9eef5] hover:bg-[#dbe4f0] transition-colors flex items-center gap-1">
+                      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                      <span>発音</span>
+                    </button>
+                    <button id="btn-toggle-hint" type="button" class="px-3 py-1 rounded-full text-xs font-semibold text-slate-500 hover:text-[#2c4364] bg-slate-100/90 hover:bg-[#e9eef5] transition-colors flex items-center gap-1.5">
+                      <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-500"></i>
+                      <span id="hint-btn-label">絵ヒントを見る</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400 pt-2.5 border-t border-slate-100">
+                  <span id="front-timing-hint" class="text-[11px] font-medium text-slate-400"></span>
+                  <span class="flex items-center gap-1">
+                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                    <span>タップで意味・由来を表示</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- BACK FACE -->
+              <div class="card-face card-face-back p-5 sm:p-6 pt-6 justify-between">
+                <div id="back-accent-strip" class="card-accent-strip bg-slate-200"></div>
+
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span id="back-num" class="px-2.5 py-0.5 rounded-full bg-[#2c4364] text-white text-xs font-bold tabular-nums">No. 1</span>
+                      <span id="back-word-mini" class="font-mincho text-sm font-bold text-slate-700">見る</span>
+                      <span id="back-level-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold">Lv.0</span>
+                    </div>
+                    <div id="back-mastery-meter" class="flex items-center gap-1"></div>
+                  </div>
+                  <button id="btn-star-back" type="button" aria-label="お気に入り切替" class="p-2 -m-1 rounded-full text-slate-300 hover:text-amber-500 transition-colors shrink-0">
+                    <i data-lucide="star" class="w-5 h-5"></i>
+                  </button>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-center gap-3 py-2 overflow-y-auto no-scrollbar">
+                  <!-- Meanings -->
+                  <div class="flex flex-col items-center">
+                    <span id="back-mode-hint" class="text-[10px] font-semibold tracking-widest uppercase text-[#2c4364]/70 mb-1.5">現代語訳</span>
+                    <div id="back-meanings" class="w-full flex flex-col gap-1.5 items-center">
+                      <!-- Meaning chips injected here -->
+                    </div>
+                  </div>
+
+                  <!-- Illustration + Etymology Card -->
+                  <div class="w-full rounded-2xl bg-[#f3ede1]/90 border border-[#2c4364]/12 p-3 flex items-center gap-3 text-left">
+                    <div id="back-illust-svg" class="illust-box w-[72px] h-[72px] rounded-xl p-1 flex items-center justify-center shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="mb-1">
+                        <span id="back-core-tag" class="text-xs font-bold text-[#c84b31] leading-snug break-words"></span>
+                      </div>
+                      <p id="back-origin-text" class="text-xs text-slate-700 leading-relaxed"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-200/70">
+                  <span id="back-left-hint" class="text-[#c84b31] font-semibold">← もう一度</span>
+                  <span id="back-right-hint" class="text-[#2d6a4f] font-semibold">覚えた →</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty / Session Complete State -->
+        <div id="deck-complete" class="hidden w-full bg-[#fffdf9] rounded-3xl border border-slate-900/10 shadow-lg p-6 sm:p-8 text-center">
+          <div id="complete-icon" class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          </div>
+          <h2 id="complete-title" class="text-xl font-bold text-slate-900 mb-1">セッション完了！</h2>
+          <p id="complete-subtitle" class="text-sm text-slate-500 mb-5">この範囲のカードをすべて確認しました。</p>
+
+          <div id="complete-stats" class="grid grid-cols-3 gap-2.5 mb-6">
+            <div class="bg-emerald-50 rounded-xl p-3">
+              <div class="text-[11px] font-semibold text-emerald-700">レベルアップ</div>
+              <div id="stat-session-known" class="text-2xl font-extrabold text-emerald-800 tabular-nums">0</div>
+            </div>
+            <div class="bg-rose-50 rounded-xl p-3">
+              <div class="text-[11px] font-semibold text-rose-700">もう一度</div>
+              <div id="stat-session-review" class="text-2xl font-extrabold text-rose-800 tabular-nums">0</div>
+            </div>
+            <div class="bg-slate-100 rounded-xl p-3">
+              <div class="text-[11px] font-semibold text-slate-600">正解率</div>
+              <div id="stat-session-rate" class="text-2xl font-extrabold text-slate-800 tabular-nums">0%</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+            <button id="btn-retry-review" type="button" class="px-4 py-2.5 rounded-xl bg-[#c84b31] text-white text-sm font-bold hover:bg-[#b23f27] transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="repeat" class="w-4 h-4"></i>
+              <span>うろ覚えを復習</span>
+            </button>
+            <button id="btn-restart-deck" type="button" class="px-4 py-2.5 rounded-xl bg-[#2c4364] text-white text-sm font-bold hover:bg-[#223550] transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>もう一度最初から</span>
+            </button>
+            <button id="btn-reset-filters" type="button" class="hidden px-4 py-2.5 rounded-xl bg-[#2c4364] text-white text-sm font-bold hover:bg-[#223550] transition-colors">
+              おすすめ（全範囲）に戻る
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div id="study-actions" class="w-full max-w-md mx-auto flex items-center justify-between gap-2.5 pt-0.5">
+        <button id="btn-review" type="button" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#fbeae6] hover:bg-[#f6d9d2] active:scale-[0.98] text-[#c84b31] font-bold text-sm sm:text-base transition-all flex flex-col items-center justify-center border border-[#c84b31]/20 shadow-sm leading-tight">
+          <span class="flex items-center gap-1.5"><i data-lucide="x" class="w-4 h-4"></i>もう一度</span>
+          <span id="btn-review-sub" class="text-[10px] font-semibold opacity-75 mt-0.5">Lv.1・すぐ復習</span>
+        </button>
+
+        <button id="btn-undo" type="button" title="ひとつ前に戻す (Z)" aria-label="ひとつ前に戻す" disabled class="p-3.5 rounded-2xl bg-white border border-slate-300/80 text-slate-600 hover:bg-slate-50 active:scale-[0.96] disabled:opacity-35 disabled:pointer-events-none transition-all shadow-sm">
+          <i data-lucide="undo-2" class="w-5 h-5"></i>
+        </button>
+
+        <button id="btn-flip" type="button" title="カードをめくる (Space)" aria-label="カードをめくる" class="p-3.5 rounded-2xl bg-white border border-slate-300/80 text-[#2c4364] hover:bg-slate-50 active:scale-[0.96] transition-all shadow-sm">
+          <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+        </button>
+
+        <button id="btn-known" type="button" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#e6f4ed] hover:bg-[#d3ecdf] active:scale-[0.98] text-[#2d6a4f] font-bold text-sm sm:text-base transition-all flex flex-col items-center justify-center border border-[#2d6a4f]/20 shadow-sm leading-tight">
+          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4"></i>覚えた</span>
+          <span id="btn-known-sub" class="text-[10px] font-semibold opacity-75 mt-0.5">Lv.2・1日後</span>
+        </button>
+      </div>
+
+      <!-- Keyboard Hint (Desktop) -->
+      <div class="hidden sm:flex items-center justify-center gap-4 text-[11px] text-slate-400">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-mono">Space</kbd> めくる</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-mono">←</kbd> もう一度</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-mono">→</kbd> 覚えた</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-mono">H</kbd> 絵ヒント</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-mono">S</kbd> ★</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-mono">Z</kbd> 戻す</span>
+      </div>
+    </section>
+
+    <!-- ==================== LIST VIEW ==================== -->
+    <section id="view-list" class="hidden flex-1 flex flex-col gap-3.5">
+      <!-- List Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[180px]">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="list-search" type="search" placeholder="単語・意味・由来を検索..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300/80 text-sm focus:outline-none focus:ring-2 focus:ring-[#2c4364]/30" />
+        </div>
+
+        <select id="list-status-filter" aria-label="一覧フィルター" class="text-xs sm:text-sm font-semibold bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2c4364]/30">
+          <option value="all">すべて (315)</option>
+          <option value="due">復習どき</option>
+          <option value="unseen">未学習 (Lv.0)</option>
+          <option value="low">うろ覚え (Lv.1〜2)</option>
+          <option value="mid">定着中 (Lv.3〜4)</option>
+          <option value="mastered">完全暗記 (Lv.5)</option>
+          <option value="starred">★ お気に入り</option>
+        </select>
+
+        <button id="btn-red-sheet" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-300/80 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors flex items-center gap-1.5">
+          <i data-lucide="eye-off" class="w-4 h-4"></i>
+          <span>赤シート</span>
+        </button>
+      </div>
+
+      <!-- Graduated Mastery Distribution Bar -->
+      <div class="bg-[#fffdf9] rounded-2xl p-3.5 border border-slate-900/10 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-700">暗記度の分布（Lv.0〜Lv.5）</span>
+          <span id="list-due-summary" class="font-bold text-amber-700">復習どき：0語</span>
+        </div>
+        <div id="dist-bar" class="h-3 w-full rounded-full overflow-hidden flex bg-slate-200"></div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center text-[11px]">
+          <div class="rounded-lg bg-slate-100 py-1 px-1"><span class="text-slate-500 font-semibold">Lv.0</span> <strong id="cnt-lv0" class="text-slate-700 tabular-nums">315</strong></div>
+          <div class="rounded-lg bg-rose-50 py-1 px-1"><span class="text-rose-600 font-semibold">Lv.1</span> <strong id="cnt-lv1" class="text-rose-700 tabular-nums">0</strong></div>
+          <div class="rounded-lg bg-amber-50 py-1 px-1"><span class="text-amber-600 font-semibold">Lv.2</span> <strong id="cnt-lv2" class="text-amber-700 tabular-nums">0</strong></div>
+          <div class="rounded-lg bg-lime-50 py-1 px-1"><span class="text-lime-700 font-semibold">Lv.3</span> <strong id="cnt-lv3" class="text-lime-800 tabular-nums">0</strong></div>
+          <div class="rounded-lg bg-emerald-50 py-1 px-1"><span class="text-emerald-700 font-semibold">Lv.4</span> <strong id="cnt-lv4" class="text-emerald-800 tabular-nums">0</strong></div>
+          <div class="rounded-lg bg-teal-50 py-1 px-1"><span class="text-teal-700 font-semibold">Lv.5</span> <strong id="cnt-lv5" class="text-teal-800 tabular-nums">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Word Rows -->
+      <div id="word-list-container" class="flex flex-col gap-2 pb-6">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings / Time Simulation / Reset Modal -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">復習スケジュール・設定</h3>
+        <button id="btn-cancel-reset" type="button" aria-label="閉じる" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Spaced Repetition Guide -->
+      <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 leading-relaxed border border-slate-200/80">
+        <div class="font-bold text-slate-800 mb-1">忘却曲線に合わせた復習間隔</div>
+        <div>Lv.1 すぐ → Lv.2 <strong>1日後</strong> → Lv.3 <strong>3日後</strong> → Lv.4 <strong>7日後</strong> → Lv.5 <strong>14日後</strong></div>
+        <div class="mt-1 text-[11px] text-slate-500">「おすすめ（復習ミックス）」では、期限が来た単語が未学習カードの合間にちょこちょこ再出題されます。</div>
+      </div>
+
+      <!-- Time Travel Simulator for Testing -->
+      <div class="border border-amber-200 bg-amber-50/60 rounded-xl p-3">
+        <div class="text-xs font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span>時間経過テスト（学習日時を過去へずらす）</span>
+        </div>
+        <p class="text-[11px] text-amber-800/80 mb-2.5">今学習した単語が1日後・3日後にどう再出題されるかすぐ試せます。</p>
+        <div class="flex gap-2">
+          <button id="btn-sim-1d" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors">+1日進める</button>
+          <button id="btn-sim-3d" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors">+3日進める</button>
+        </div>
+      </div>
+
+      <!-- Reset Section -->
+      <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">学習記録と★をすべて初期化</span>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#fbeae6] text-[#c84b31] hover:bg-[#c84b31] hover:text-white transition-colors">記録をリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  <script>
+    const WORDS = [
+      { id: 1, word: "見る", meaning: "思う、関係を結ぶ、面倒を見る", core: "目をかける・顔を合わせる", origin: "原義は「目で見る」。そこから『顔を合わせる（男女が関係を結ぶ）』や『目をかける（面倒を見る）』に広がります。", art: "eye_care" },
+      { id: 2, word: "見す", meaning: "結婚させる", core: "見る＋使役「す」", origin: "「見る（関係を結ぶ）」＋使役「す」。親が娘を男性に会わせて『結婚させる』意味になります。", art: "matchmake" },
+      { id: 3, word: "見ゆ", meaning: "見える・思われる、見せる、結婚する", core: "見る＋自発・受身「ゆ」", origin: "自然と目に入るのが『見える・思われる』。男性に顔を見られることから『結婚する』にもなります。", art: "mirror_seen" },
+      { id: 4, word: "かいまみる", meaning: "のぞき見る", core: "垣間（かきま）＋見る", origin: "「垣間（かきま）見る」の音便。竹垣のすき間から屋敷の中をそっとのぞき見る平安の恋の定番シーンです。", art: "fence_peek" },
+      { id: 5, word: "よばふ", meaning: "呼び続ける、求婚する", core: "呼ぶ＋反復「ふ」", origin: "「呼ぶ」に反復の「ふ」がついた語。何度も名前を呼び続け、通い詰めて『求婚する』イメージです。", art: "call_love" },
+      { id: 6, word: "好く", meaning: "風流を好む", core: "風雅・恋にのめり込む", origin: "「好き（すき）」の動詞形。和歌や音楽、恋愛など『風流な道』に心を傾けることを表します。", art: "fan_poem" },
+      { id: 7, word: "わたる", meaning: "通る、いらっしゃる、続ける、一面に", core: "端から端へずっと進む", origin: "空間や時間を端から端まで広く移動するイメージ。そこから『一面に広がる』『ずっと続ける』へ展開します。", art: "bridge_span" },
+      { id: 8, word: "ありく", meaning: "出歩く、まわる、続ける", core: "あちこち動き回る", origin: "「歩く」の古形。あちこち移動して『出歩く・まわる』ことから、動作を『〜し続ける』意味にも使われます。", art: "footprints" },
+      { id: 9, word: "おこなふ", meaning: "仏道修行をする", core: "仏教の「行（ぎょう）」", origin: "仏教でいう「行（ぎょう）」を行うこと。古文では単なる行動ではなく『仏道修行をする』意味が頻出です。", art: "prayer_beads" },
+      { id: 10, word: "なやむ", meaning: "病気になる", core: "心身が苦しむ", origin: "現代の精神的な悩みだけでなく、古文では体がつらく苦しむ『病気になる・わずらう』が中心です。", art: "sick_bed" },
+      { id: 11, word: "おこたる", meaning: "病気が治る", core: "病勢がゆるむ・弱まる", origin: "「怠る（勢いがゆるむ）」が原義。病気の勢いが弱まって『少しよくなる・病気が治る』という意味になります。", art: "healing_sun" },
+      { id: 12, word: "おくる", meaning: "先立たれる", core: "後ろに取り残される", origin: "「遅れる」と同源。大切な人に先に行かれ、自分がこの世に取り残される（先立たれる）切ない語です。", art: "left_behind" },
+      { id: 13, word: "ながむ", meaning: "もの思いに沈む、口ずさむ", core: "長見・長声", origin: "ぼんやり遠くを見つめる『長（なが）見』から「もの思いに沈む」、声を長く引くことから「和歌を口ずさむ」になります。", art: "moon_gaze" },
+      { id: 14, word: "ときめく", meaning: "寵愛を受ける、栄える", core: "時＋めく（時流に乗る）", origin: "「時（全盛の時期）」＋「めく」。時流に乗って華やかに『栄える』、帝などの『寵愛を受ける』意味です。", art: "bloom_crown" },
+      { id: 15, word: "かしづく", meaning: "大切に育てる、大切に世話をする", core: "そばに付き添って仕える", origin: "高貴な人や大切な姫君のそばに付き添って、心を込めて『大切に育てる・世話をする』イメージです。", art: "care_hands" },
+      { id: 16, word: "めづ", meaning: "愛する、感嘆する", core: "愛（め）づ・賞賛する", origin: "美しいものや優れたものに心から感動して『愛でる・感嘆する』。「めでたし」のもとになった動詞です。", art: "admire_flower" },
+      { id: 17, word: "おどろく", meaning: "目を覚ます、気づく", core: "ハッと意識が切り替わる", origin: "現代の「びっくりする」ではなく、眠りやぼんやりした状態からハッと『目を覚ます・気づく』が原義です。", art: "wake_spark" },
+      { id: 18, word: "こうず", meaning: "疲れる", core: "困（こん）ずのウ音便", origin: "漢字では「困ず」。「こんず」がウ音便化して「こうず」になり、ぐったり『疲れる・困り果てる』を表します。", art: "tired_sweat" },
+      { id: 19, word: "おぼゆ", meaning: "思われる、思い出される、似る", core: "思ほゆ（自然と心に浮かぶ）", origin: "「思ふ」＋自発「ゆ」の変化。自然と心に浮かぶことから『思われる・思い出される』、面影が浮かぶ『似る』へ広がります。", art: "thought_cloud" },
+      { id: 20, word: "聞こゆ", meaning: "聞こえる、評判になる、分かる", core: "聞く＋自発「ゆ」", origin: "自然と耳に入ることから『聞こえる』、世間に広まって『評判になる』、意味が通じて『分かる』へ広がります。", art: "sound_waves" },
+      { id: 21, word: "まもる・まぼる", meaning: "見つめる", core: "目（ま）＋守る", origin: "「目（ま）を守る」が語源。目をそらさず一点をじっと『見つめる』様子を表します。", art: "stare_eye" },
+      { id: 22, word: "たのむ", meaning: "あてにする、あてにさせる", core: "頼りにする（四段／下二段）", origin: "四段活用なら自分が『あてにする（頼る）』、下二段活用なら相手に『あてにさせる（期待させる）』です。", art: "lean_pillar" },
+      { id: 23, word: "かづく", meaning: "かぶる、いただく、与える", core: "褒美の着物を肩にかぶる", origin: "頭から「かぶる」が原義。平安時代に褒美の着物を肩にかけて受け取った風習から『いただく／与える』になります。", art: "kimono_gift" },
+      { id: 24, word: "ののしる", meaning: "大声で騒ぐ、評判になる、羽振りをきかす", core: "大声が響き渡る", origin: "現代の悪口ではなく『大声で騒ぐ』が原義。大きな評判が立つ→勢いよく『羽振りをきかす』へ広がります。", art: "loud_crowd" },
+      { id: 25, word: "やる", meaning: "送る、きれない", core: "遠くへ送り出す・やり遂げる", origin: "手元から遠くへ送り出すのが『送る』。動詞の後ろに「〜やる」とつくと、最後までやり遂げる→打消しで『〜しきれない』。", art: "send_letter" },
+      { id: 26, word: "いらふ", meaning: "答える", core: "呼びかけに声を返す", origin: "漢字では「応ふ」。相手の言葉や呼びかけに対して、きちんと返事をして『答える』という意味です。", art: "reply_bubble" },
+      { id: 27, word: "にほふ", meaning: "美しく映える", core: "視覚的な色つやの輝き", origin: "原義は香りではなく、花や顔の色つやが『美しく映える・照り輝く』という視覚的な美しさです。", art: "glow_blossom" },
+      { id: 28, word: "あきらむ", meaning: "明らかにする", core: "明（あき）らむ＝明るくする", origin: "物事をはっきり明るくして『明らかにする・納得する』。現代の「諦める」とは逆のポジティブな語源です。", art: "lantern_clear" },
+      { id: 29, word: "ねんず", meaning: "がまんする", core: "念ず（心に強く念じる）", origin: "漢字では「念ず」。心の中でじっと祈り念じながら、つらい気持ちをこらえて『がまんする』様子です。", art: "endure_flame" },
+      { id: 30, word: "まうく", meaning: "用意する", core: "設（もう）く＝前もって備える", origin: "「設ける」の古形。客や行事に備えて、あらかじめ食事や席を『用意する・準備する』意味です。", art: "prepare_tray" },
+      { id: 31, word: "ゐる", meaning: "座る、ている、連れる", core: "腰を落ち着けてとどまる", origin: "動きを止めてその場に『座る』のが原義。そこから状態の継続『〜ている』、また上一段「率る」で『連れる』。", art: "sit_tatami" },
+      { id: 32, word: "具す", meaning: "伴う、連れる、添える", core: "必要なものを具（そな）える", origin: "「道具」「具備」の「具」。人や物を一緒にそろえて『伴う・連れる・添える』イメージです。", art: "accompany" },
+      { id: 33, word: "経", meaning: "たつ、通る", core: "縦糸が通り抜ける", origin: "織物の縦糸（経糸）がまっすぐ通るように、時間や年月が『たつ』、場所を『通る』ことを表します。", art: "hourglass_path" },
+      { id: 34, word: "さる", meaning: "避ける、なる", core: "離れる／時が巡ってくる", origin: "距離を取って『避ける（去る）』。また「春さりくれば」のように、その季節が巡ってきて『〜になる』意味もあります。", art: "dodge_season" },
+      { id: 35, word: "ものす", meaning: "する、いらっしゃる", core: "「物＋す」の万能動詞", origin: "具体的な動作をぼかして上品に言う表現。文脈に応じて『する・行く・言う・いらっしゃる』と柔軟に訳します。", art: "wildcard_star" },
+      { id: 36, word: "ならふ", meaning: "慣れる、なじむ", core: "繰り返して身につく", origin: "現代の「習う」は学習ですが、古文では同じことを繰り返して自然に『慣れる・なじむ』意味が中心です。", art: "habit_loop" },
+      { id: 37, word: "しのぶ", meaning: "がまんする、人目につかないようにする、思い出す", core: "心の中にそっと隠す", origin: "感情や姿を人目に触れぬよう隠すのが核。『がまんする』『こっそりする』、胸の奥で『思い出す（偲ぶ）』に繋がります。", art: "hide_screen" },
+      { id: 38, word: "わぶ", meaning: "困る・嘆く、かねる", core: "気力を失ってしょげる", origin: "思い通りにならず気力をなくして『困る・嘆く』。動詞の下につくと「やりきれず〜しかねる」になります。", art: "droop_rain" },
+      { id: 39, word: "をかし", meaning: "すばらしい、滑稽だ", core: "明るく知的に心ひかれる", origin: "『枕草子』の美意識。しみじみ深い「あはれ」に対し、明るく機知に富んで『すばらしい・趣がある・滑稽だ』。", art: "sparkle_smile" },
+      { id: 40, word: "よろし", meaning: "悪くはない、普通だ", core: "「上」ではなく「中」の評価", origin: "現代の「良い」より控えめな評価。「最上（よし）」の一段下で、『まあ悪くはない・普通だ』が正確なニュアンスです。", art: "balance_mid" },
+      { id: 41, word: "ありがたし", meaning: "めったにない、すばらしい", core: "有り＋難（かた）し", origin: "「存在することが難しい」が語源。それほど『めったにない』ほど貴重で『すばらしい』という意味になります。", art: "rare_gem" },
+      { id: 42, word: "つきづきし", meaning: "似つかわしい", core: "付き付きし（ぴったり合う）", origin: "「付く」を重ねた語。物事や人どうしがぴったりしっくり調和して『似つかわしい・ふさわしい』様子です。", art: "puzzle_fit" },
+      { id: 43, word: "なまめかし", meaning: "上品だ、若々しい", core: "みずみずしく優雅な美しさ", origin: "現代の「色っぽい」とは違い、生（なま＝みずみずしい）に由来する『若々しく上品で洗練された美しさ』です。", art: "young_bamboo" },
+      { id: 44, word: "めでたし", meaning: "すばらしい", core: "愛（め）で＋甚（いた）し", origin: "「めづ（愛でる）」＋「いたし（はなはだしい）」。心から愛でたくなるほど『すばらしい・見事だ』。", art: "ribbon_medal" },
+      { id: 45, word: "うるはし", meaning: "きちんとしている、美しい", core: "乱れなく端正に整う", origin: "かわいらしさよりも、礼儀や形が乱れなく『きちんとしている・端正で美しい』というフォーマルな美意識です。", art: "neat_gem" },
+      { id: 46, word: "やむごとなし", meaning: "高貴だ、並々でない", core: "止む事無し（放っておけない）", origin: "「そのまま見過ごすことができない」が語源。決して軽んじられないほど『高貴だ・尊い・並々でない』。", art: "noble_crown" },
+      { id: 47, word: "おとなし", meaning: "大人びている、思慮分別がある、主だっている", core: "大人（おとな）らしい", origin: "現代の「静か・控えめ」ではなく、『大人びている・分別がある』、さらには集団の中で『主だっている』意味です。", art: "wise_scroll" },
+      { id: 48, word: "ゆかし", meaning: "見たい・聞きたい・知りたい、心ひかれる", core: "行（ゆ）かし＝心が行く", origin: "「行く」の形容詞化。そちらへ心が引き寄せられるイメージから『見たい・聞きたい・知りたい・心ひかれる』。", art: "heart_compass" },
+      { id: 49, word: "なつかし", meaning: "親しみ深い", core: "懐（なつ）く＝そばに寄りたい", origin: "「懐く（なつく）」が語源。昔を思うのではなく、心が和んでそばに寄りたくなるほど『親しみ深い・感じが良い』。", art: "warm_tea" },
+      { id: 50, word: "はづかし", meaning: "立派だ", core: "こちらが恥ずかしくなるほど", origin: "相手があまりにも優れていて、こちらが気後れして恥ずかしくなるくらい『（相手が）立派だ・気品がある』。", art: "radiant_awe" },
+      { id: 51, word: "こころにくし", meaning: "奥ゆかしい・上品だ・心ひかれる", core: "心＋憎し（心がひきつけられる）", origin: "「心にくい（ねたましいほど優れている）」が原義。品があって『奥ゆかしい・上品だ・心ひかれる』というプラス評価です。", art: "noble_crown" },
+      { id: 52, word: "うつくし", meaning: "かわいい・いとしい、美しい", core: "小さく愛らしいものへの愛情", origin: "古文の「うつくし」は『小さいもの・幼いものを見てかわいい・いとしい』と思う気持ちが中心です。", art: "admire_flower" },
+      { id: 53, word: "かなし", meaning: "いとしい・かわいい、悲しい・あわれだ・残念だ", core: "胸が締めつけられるほど心が動く", origin: "切ないほど心を揺さぶる感情。家族や恋人に対してなら『いとしい・かわいい』、別れや死なら『悲しい』になります。", art: "care_hands" },
+      { id: 54, word: "らうたし", meaning: "かわいい・いじらしい", core: "労（らう）たし＝いたわってあげたい", origin: "「労（らう）＝いたわる」に由来。弱々しくて守ってあげたくなるほど『かわいい・いじらしい』という意味です。", art: "care_hands" },
+      { id: 55, word: "めやすし", meaning: "感じがよい・見苦しくない", core: "目（め）＋安（やす）し", origin: "「目にとって安心できる・落ち着いて見られる」が原義。派手ではなくとも『感じがよい・見苦しくない』様子です。", art: "eye_care" },
+      { id: 56, word: "あやし", meaning: "不思議だ・神秘的だ、身分が低い・卑しい、粗末だ・みすぼらしい", core: "理解や常識を超えている", origin: "普通と違っていて「妙だ」と思うのが核。プラスなら『不思議だ・神秘的だ』、マイナスなら『身分が低い・粗末だ』です。", art: "wildcard_star" },
+      { id: 57, word: "くちをし", meaning: "残念だ・いやだ・なさけない", core: "口惜（くちを）し＝悔しくて言葉を失う", origin: "期待はずれで悔しく思い、『残念だ・情けない・つまらない』と感じるネガティブな心情を表します。", art: "droop_rain" },
+      { id: 58, word: "あたらし", meaning: "惜しい・もったいない・つまらない", core: "惜（あたら）し＝そのままにするのが惜しい", origin: "「新しい」ではなく漢字は「惜し」。才能や美しさが埋もれて『惜しい・もったいない』という意味です。", art: "rare_gem" },
+      { id: 59, word: "むつかし", meaning: "不快だ・わずらわしい・うっとうしい、気味が悪い・恐ろしい", core: "気分が晴れない・うるさい", origin: "暑さや雑事、人間関係などで気持ちがすっきりせず『不快だ・わずらわしい・うっとうしい』状態を表します。", art: "droop_rain" },
+      { id: 60, word: "つれなし", meaning: "平然としている・平気だ・素知らぬ顔をしている、冷淡だ・薄情だ・無関心である", core: "連れ無し（相手に反応を返さない）", origin: "相手と心を通わせず反応しない様子から、『平然としている・素知らぬ顔』や『冷淡だ・薄情だ』になります。", art: "hide_screen" },
+      { id: 61, word: "なめし", meaning: "無礼だ・無作法だ", core: "無礼（なめ）し＝礼儀を欠く", origin: "相手に対する敬意がなく『無礼だ・無作法だ・失礼だ』というマイナス評価を表す形容詞です。", art: "loud_crowd" },
+      { id: 62, word: "おどろおどろし", meaning: "大げさだ・仰々しい、気味が悪い・恐ろしい", core: "おどろくほど大げさ・不気味", origin: "「おどろく」の語幹を重ねた語。ハッとさせるほど『大げさだ・仰々しい』、夜の闇などが『気味が悪い・恐ろしい』。", art: "wake_spark" },
+      { id: 63, word: "憂し", meaning: "つらい・いやだ・憂鬱だ・憎い", core: "現実がつらくて逃げ出したい", origin: "思い通りにならない世の中や恋に対して、心が重く『つらい・いやだ・憂鬱だ』と感じる基本語です。", art: "droop_rain" },
+      { id: 64, word: "びんなし", meaning: "不都合だ・具合が悪い、気の毒だ・かわいそうだ", core: "便（びん）無し＝都合が悪い", origin: "「便（都合・便宜）」がないことから『不都合だ・具合が悪い』。そこから相手を思いやって『気の毒だ』にもなります。", art: "puzzle_fit" },
+      { id: 65, word: "いとほし", meaning: "気の毒だ・かわいそうだ、いとしい・かわいい・いじらしい", core: "痛（いた）はし＝心が痛む", origin: "相手を見て胸が痛むのが原義。弱い立場に同情すれば『気の毒だ・かわいそうだ』、愛情なら『いとしい』です。", art: "care_hands" },
+      { id: 66, word: "いはけなし", meaning: "幼い・あどけない・子どもっぽい・幼稚である", core: "言い分け無し（分別がまだない）", origin: "物事の区別がまだつかない様子から、年少で『幼い・あどけない・子どもっぽい』という意味になります。", art: "young_bamboo" },
+      { id: 67, word: "さうざうし", meaning: "もの足りない・さびしい・飽き足りない", core: "寂（さう）寂（ざう）し", origin: "漢字では「寂々し」。いつもいるはずの人がいなくて『もの足りない・さびしい』と感じる気持ちです。", art: "left_behind" },
+      { id: 68, word: "すさまじ", meaning: "興ざめだ・おもしろくない・魅力がない、殺風景だ・寒々としている・荒涼としている", core: "季節外れで興ざめ", origin: "「凄まじい」ではなく、時季や場にそぐわず『興ざめだ・殺風景だ』とシラける感覚（冬の月など）を表します。", art: "droop_rain" },
+      { id: 69, word: "つらし", meaning: "薄情だ・冷淡だ・思いやりがない、つらい・耐えがたい", core: "相手の仕打ちが冷たくてつらい", origin: "古文では「相手が冷たくて薄情だ」という他者への恨み・不満を表す用法が非常に多く出題されます。", art: "left_behind" },
+      { id: 70, word: "ところせし", meaning: "窮屈だ・仰々しい、気詰まりだ", core: "所狭（ところせ）し＝場所が狭い", origin: "身分の高い人の供回りや荷物が多すぎて場所がいっぱいになることから、『窮屈だ・仰々しい・気詰まりだ』になります。", art: "lean_pillar" },
+      { id: 71, word: "うしろめたし", meaning: "気がかりだ・不安だ・心もとない", core: "後ろ＋目＋痛し（背後が気になる）", origin: "自分の背後が見えないと不安なことから、『気がかりだ・不安だ・心もとない』という意味になります。", art: "eye_care" },
+      { id: 72, word: "わりなし", meaning: "道理に合わない・ひどい・無理やりだ、しかたがない・どうしようもない・耐えがたい、苦しい・つらい・困っている", core: "理（わり）無し＝筋道が立たない", origin: "「理（ことわり＝道理）」がないのが原義。『道理に合わない・無理やりだ』→『どうしようもない・苦しい』と広がります。", art: "balance_mid" },
+      { id: 73, word: "本意なし", meaning: "不本意だ・残念だ・がっかりだ・物足りない", core: "本意（本来の願い）＋無し", origin: "「本意（ほい＝本来の希望）」がかなわないことから、『不本意だ・残念だ・がっかりだ』を表します。", art: "droop_rain" },
+      { id: 74, word: "あさまし", meaning: "驚くほどだ・意外だ、あきれるほどだ・がっかりだ、情けない・嘆かわしい", core: "善悪を問わず呆然とするほど驚く", origin: "「浅まし」ではなく「驚きあきれる」が核。あまりのことに口がふさがらない『驚くほどだ・あきれるほどだ・情けない』です。", art: "wake_spark" },
+      { id: 75, word: "めざまし", meaning: "気にくわない・目障りだ、すばらしい・立派だ・目が覚めるほどすばらしい", core: "目覚まし（目が覚めるほど強烈）", origin: "身分違いの人が出世したりすると『気にくわない・目障りだ』、素直に感嘆するなら『目が覚めるほどすばらしい』になります。", art: "radiant_awe" },
+      { id: 76, word: "いみじ", meaning: "とてもよい・素晴らしい・立派だ、とても悪い・ひどい・恐ろしい、とても・甚だしく", core: "程度が並外れている（良・悪）", origin: "もともと「忌む（タブー）」に由来し、良につけ悪につけ程度が極端で『とてもすばらしい／とてもひどい』の両義を持ちます。", art: "radiant_awe" },
+      { id: 77, word: "ゆゆし", meaning: "不吉だ・縁起が悪い・気味が悪い・恐ろしい、とてもよい・すばらしい、とても・甚だしく", core: "忌々（ゆゆ）し＝神聖・不吉で畏れ多い", origin: "神やタブーに触れるほど並外れているのが原義。『不吉だ・恐ろしい』が基本ですが、あまりの美しさに『とてもすばらしい』とも使います。", art: "rare_gem" },
+      { id: 78, word: "やさし", meaning: "恥ずかしい・きまり悪い、優美だ・上品だ・風流だ、けなげだ・殊勝だ・感心だ", core: "痩（や）せ細るほど気が引ける→優美", origin: "「身が痩せるほど恥ずかしい」が原義。そこから人目を気にする奥ゆかしさ→『優美だ・上品だ』『けなげだ』へ変化しました。", art: "fan_poem" },
+      { id: 79, word: "しるし", meaning: "はっきりとわかる・顕著だ、〜のとおりに・予想通りだ", core: "著（しる）し＝しるしのように明確", origin: "「徴（しるし）」と同じ語源。誰の目にも明らかなほど『はっきりとわかる・顕著だ』という意味の形容詞です。", art: "lantern_clear" },
+      { id: 80, word: "とし", meaning: "早い・速い", core: "疾（と）し＝スピードが速い", origin: "時間の経過や動きがスピーディである様子。『とく（早く・すぐに）』という連用形でよく出てきます。", art: "send_letter" },
+      { id: 81, word: "ゆくりなし", meaning: "突然だ・思いがけない", core: "縁（ゆかり）無し＝前触れがない", origin: "何の前触れや縁（ゆかり）もなく急に起こる様子から、『突然だ・思いがけない』という意味になります。", art: "wake_spark" },
+      { id: 82, word: "おぼつかなし", meaning: "はっきりしない・ぼんやりしている、気がかりだ・不安だ・疑わしい、待ち遠しい・じれったい", core: "ぼんやりしてよくわからない", origin: "霧や夜明けで『はっきりしない・ぼんやりしている』が核。そこから先が見えず『不安だ』『待ち遠しい』に広がります。", art: "thought_cloud" },
+      { id: 83, word: "心もとなし", meaning: "はっきりしない・かすかだ、気がかりだ・不安だ、待ち遠しい・じれったい", core: "心の拠り所がなく不安定", origin: "「おぼつかなし」とほぼ同じ3つの意味を持ちます。頼りなく『不安だ』、早く来ないかと『待ち遠しい』が頻出です。", art: "hourglass_path" },
+      { id: 84, word: "あはれなり", meaning: "しみじみと心に深く感じられる", core: "「ああ！」と心が動かされる感動", origin: "感動詞「あはれ」が語源。悲哀だけでなく、美しさ・愛しさ・尊さなど『しみじみと心に深く感じられる』すべてに使います。", art: "moon_gaze" },
+      { id: 85, word: "つれづれなり", meaning: "退屈である、ものさびしい", core: "することがなく手持ち無沙汰", origin: "『徒然草』の「つれづれ」。雨の日などにやるべきこともなくぼんやりして『退屈である・ものさびしい』様子です。", art: "droop_rain" },
+      { id: 86, word: "すずろなり・そぞろなり", meaning: "なんということもない、思いがけない、むやみやたらだ", core: "理由もなく・なんとなく", origin: "はっきりした理由や目的がないまま動くイメージ。『なんとなく・思いがけない・むやみやたらだ』と訳します。", art: "dodge_season" },
+      { id: 87, word: "まめなり・まめやかなり", meaning: "まじめである・誠実である、実用的である・実際的なさま", core: "実直で地に足がついている", origin: "浮ついた恋や遊び（あだ）の反対語。『まじめである・誠実である』、恋愛ではなく『実用的・実際的だ』という意味です。", art: "neat_gem" },
+      { id: 88, word: "あだなり", meaning: "はかない・頼りにならない・もろい、誠実さがない・浮ついている・浮気だ", core: "徒（あだ）＝実がなく空しい", origin: "「まめなり」の反対語。桜や露のように『はかない・もろい』、人の心なら『誠実さがない・浮気だ』になります。", art: "glow_blossom" },
+      { id: 89, word: "いたづらなり", meaning: "役に立たない・むだだ・かいがない、むなしい・はかない", core: "結果に結びつかず空回り", origin: "現代の「イタズラ」ではなく、漢字は「徒らなり」。労力が実らず『むだだ・役に立たない・むなしい』という意味です。", art: "hourglass_path" },
+      { id: 90, word: "優なり", meaning: "優れている・すばらしく立派だ、上品で美しい・優雅である", core: "「優」の字の通り上品で秀でている", origin: "見た目や振る舞いが洗練されていて『優れている・上品で美しい・優雅である』という高い評価を表します。", art: "ribbon_medal" },
+      { id: 91, word: "あてなり", meaning: "高貴である・身分が高い、気品がある・上品である", core: "貴（あて）なり＝生まれながらの気品", origin: "「高貴な身分」を表す代表語。身分が高く『高貴である』だけでなく、立ち居振る舞いに『気品がある・上品である』も表します。", art: "noble_crown" },
+      { id: 92, word: "あからさまなり", meaning: "ほんのちょっと・一時的に、ほんの・少しも・まったく", core: "仮初（かりそめ）に・ほんの少し", origin: "現代の「あからさま（露骨）」とは全く別語！「ほんのちょっと・一時的に」という意味で、下に打消を伴うと『少しも〜ない』になります。", art: "footprints" },
+      { id: 93, word: "みそかなり", meaning: "ひそかに・こっそりと", core: "密（みそ）かなり＝人目を避ける", origin: "「密（ひそ）か」と同源。周囲に気づかれないように『ひそかに・こっそりと』行動する様子を表します。", art: "fence_peek" },
+      { id: 94, word: "おろかなり", meaning: "いい加減だ・疎略だ、並ひととおりだ、〜という言葉では言い表せない", core: "疎（おろ）か＝おろそか・不十分", origin: "「愚か」ではなく漢字は「疎かなり」。手を抜いて『いい加減だ』や、言葉で表現するには『並ひととおりだ（＝言い表せない）』。", art: "balance_mid" },
+      { id: 95, word: "をこなり", meaning: "愚かだ・まぬけだ・ばかばかしい", core: "痴（をこ）＝笑われるほど間抜け", origin: "「をこ（痴）」に由来し、常識はずれで思わず笑ってしまうほど『愚かだ・まぬけだ・ばかばかしい』という意味です。", art: "sparkle_smile" },
+      { id: 96, word: "むげなり", meaning: "ひどい・最低だ・最悪だ、むやみに・ひどく、身分が低い", core: "無下（むげ）＝これ以上ないほど下", origin: "「これより下がない（無下）」が語源。程度や質が『ひどい・最低だ・最悪だ』、人について言えば『身分が低い』です。", art: "droop_rain" },
+      { id: 97, word: "なかなかなり", meaning: "中途半端だ・不十分だ、かえってしないほうがよい・なまじっか", core: "中々（真ん中あたりで中途半端）", origin: "どちらつかずで『中途半端だ・不十分だ』が原義。そこから「中途半端にするくらいなら『かえって〜』」という意味になります。", art: "balance_mid" },
+      { id: 98, word: "消息", meaning: "手紙、訪問の申し入れ・訪問のあいさつ", core: "安否を知らせる便り", origin: "「せうそこ」と読みます。もともと「安否のやりとり」のことで、古文では『手紙』や『訪問のあいさつ』の意味で頻出です。", art: "send_letter" },
+      { id: 99, word: "手", meaning: "文字・筆跡、演奏法・曲、手段・方法・やり方、傷・負傷", core: "手の動きから生まれる技や跡", origin: "手で書く『文字・筆跡』、楽器を弾く『演奏法・曲』、物事の『手段・やり方』、合戦では『傷』と多彩に訳します。", art: "wise_scroll" },
+      { id: 100, word: "文", meaning: "手紙、漢詩・漢文・漢字", core: "「ふみ」＝書かれたもの全般", origin: "「ふみ」と読みます。平安の物語では恋人や家族に贈る『手紙』、学問の文脈では『漢詩・漢文』を指します。", art: "send_letter" },
+      { id: 101, word: "あそび", meaning: "遊び、管弦の遊び", core: "平安貴族の教養＝音楽合奏", origin: "単なる娯楽だけでなく、貴族が集まって琴や笛を奏でる『管弦の遊び（音楽会）』を指すのが古文ならではのポイントです。", art: "sound_waves" },
+      { id: 102, word: "うへ", meaning: "帝・天皇、奥様、〜のこと", core: "身分のトップ／事柄の「〜の上」", origin: "宮中で最も高い位置にいる『帝・天皇』や高貴な人の『奥様（北の方）』を指すほか、「わが上＝自分のこと」とも使います。", art: "noble_crown" },
+      { id: 103, word: "おほやけ", meaning: "朝廷・政府、帝、公的なこと", core: "大宅（おほやけ＝大きな屋敷）", origin: "「大きな建物＝朝廷」が語源。そこから『朝廷・政府』やそのトップである『帝』、『公的なこと』を意味します。", art: "noble_crown" },
+      { id: 104, word: "うち", meaning: "内部、宮中・内裏、帝・天皇", core: "内裏（だいり）の「内」", origin: "宮中の奥まった場所（内裏）を指すことから、転じてそこに住む『帝・天皇』そのものを表す尊敬的表現になります。", art: "noble_crown" },
+      { id: 105, word: "御前", meaning: "御前・お側、貴人への敬称", core: "「おまへ」＝貴人の目の前", origin: "「おまへ（お前）」と読みます。高貴な人の『お側』、さらには貴人本人を直接指さずに敬う『あなた様』という敬称です。", art: "noble_crown" },
+      { id: 106, word: "みゆき", meaning: "（帝や天皇の）お出かけ・お出まし", core: "御（み）＋行（ゆき）", origin: "漢字では「行幸・御幸」。帝・上皇・皇后など最高位の人が外出されることだけを指す特別な名詞です。", art: "noble_crown" },
+      { id: 107, word: "たより", meaning: "生活のよりどころ・頼みにできるもの、つて・縁故・手づる、よい機会・都合のよい折・ついで", core: "手寄り（手を伸ばして頼れるもの）", origin: "「手寄り」が語源。頼りにできる『生活のよりどころ』や人の『つて・縁故』、都合のよい『機会・ついで』に広がります。", art: "lean_pillar" },
+      { id: 108, word: "物語", meaning: "世間話・雑談、物語", core: "ものを語る＝おしゃべり・雑談", origin: "『源氏物語』のような文学作品だけでなく、会話の中でちょっと話す『世間話・雑談』の意味でよく使われます。", art: "reply_bubble" },
+      { id: 109, word: "ためし", meaning: "前例・先例", core: "例（ためし）＝引き合いに出す過去の例", origin: "平安貴族は先例を重視したため、「これまでの『前例・先例』」という意味で頻出します。", art: "wise_scroll" },
+      { id: 110, word: "いそぎ", meaning: "急なこと・急用、支度・準備", core: "急いで取りかかる「準備」", origin: "動詞「いそぐ（準備する・急ぐ）」の名詞形。行事や旅を控えて忙しく行う『支度・準備』という意味が重要です。", art: "prepare_tray" },
+      { id: 111, word: "用意", meaning: "気配り・心遣い・配慮、容貌・顔立ち", core: "心を用いること（気配り）", origin: "現代の「準備」とは異なり、「心を用いる」＝『気配り・心遣い・配慮』という意味が中心です。", art: "care_hands" },
+      { id: 112, word: "かたち", meaning: "形・外見・外形、容貌・顔立ち", core: "人の「見た目・顔立ち」", origin: "物の『形・外見』だけでなく、人物描写では『容貌・顔立ち（特に美しさ）』を指す超重要単語です。", art: "mirror_seen" },
+      { id: 113, word: "かげ", meaning: "形・外見、姿、陰・物陰", core: "光が作る「姿」と「陰」", origin: "漢字で「影」なら光に映る『姿・形』、「陰」なら日陰や『物陰』を表します（月かげ＝月の光）。", art: "moon_gaze" },
+      { id: 114, word: "けしき", meaning: "様子・ありさま、顔色・機嫌・態度・そぶり、意向・意中・内意・内実", core: "気（け）＋色（しき）＝外に現れた気配", origin: "自然の景色だけでなく、人の『様子・ありさま』や『顔色・機嫌』、さらには心の奥の『意向・内意』まで表します。", art: "thought_cloud" },
+      { id: 115, word: "こころざし", meaning: "意志・意向・心が向かうところ、愛情・好意・誠意、お礼の贈り物・謝礼", core: "心が指し示す先", origin: "相手の方向へ心が向かうことから『意志・意向』、恋人への『愛情・誠意』、感謝の気持ちを表す『お礼の贈り物』になります。", art: "heart_compass" },
+      { id: 116, word: "本意", meaning: "本来の意志・かねてからの願い", core: "「ほい」と読み、元々の望み", origin: "「ほんい」ではなく「ほい」と読みます。心の底からずっと願っていた『本来の意志・かねてからの願い』です。", art: "heart_compass" },
+      { id: 117, word: "こと", meaning: "言葉・言語、和歌", core: "言（こと）＝口に出す言葉・歌", origin: "「事」ではなく漢字は「言」。話し言葉としての『言葉』や、三十一文字に込めた『和歌』を指します。", art: "reply_bubble" },
+      { id: 118, word: "わざ", meaning: "こと（事）・行い、葬儀・法事", core: "「業・事」＝人間の行い", origin: "単なる『こと・行い』のほか、仏教的な儀式である『葬儀・法事』を指すこともあります。", art: "prayer_beads" },
+      { id: 119, word: "よろづ", meaning: "多くの数・さまざま・万事、何ごとにつけても・すべてにわたって", core: "万（よろづ）＝非常に多くの数", origin: "「万（よろづ）」の数えきれないほどの多さから、『多くの数・さまざま・万事』という意味になります。", art: "wildcard_star" },
+      { id: 120, word: "ことわり", meaning: "道理・筋道", core: "事（こと）を割（わ）る＝筋道を立てる", origin: "物事を論理的に割り切って判断することから、『道理・筋道（＝当然のこと）』を表します。", art: "balance_mid" },
+      { id: 121, word: "ひがこと・ひがごと", meaning: "間違い・誤り", core: "僻（ひが）＋事＝ねじ曲がったこと", origin: "「ひが（僻）」は正しい道から外れて曲がっていること。したがって『間違い・誤り』という意味になります。", art: "dodge_season" },
+      { id: 122, word: "そらごと", meaning: "嘘・偽り・作りごと", core: "空事（そらごと）＝中身が空っぽの話", origin: "「空（そら）」は事実の裏付けがないこと。根拠のない『嘘・偽り・作りごと』を指します。", art: "thought_cloud" },
+      { id: 123, word: "しるし", meaning: "効き目・効果、霊験・ご利益、前兆・きざし", core: "験・徴＝祈りや薬の「手応え」", origin: "薬や祈祷の結果がはっきりと現れることから、『効き目・効果』『ご利益』『前兆・きざし』になります。", art: "lantern_clear" },
+      { id: 124, word: "料", meaning: "ため・（何かの）ためのもの", core: "「れう」＝材料・目的", origin: "「れう」と読みます。「〜するための材料・費用」から転じて、単に『〜のため・〜のためのもの』と訳します。", art: "prepare_tray" },
+      { id: 125, word: "禄", meaning: "ほうび", core: "「ろく」＝朝廷・貴人からの賜り物", origin: "「ろく」と読みます。役人や使いの者、芸能者などに褒美として与えられる着物や金品（＝ほうび）のことです。", art: "kimono_gift" },
+      { id: 126, word: "としごろ", meaning: "数年・数年来・長年", core: "年頃（ここ数年のあいだ）", origin: "現代の「結婚適齢期」ではなく、「この何年ものあいだ」という期間を表す『数年・数年来・長年』が基本です。", art: "hourglass_path" },
+      { id: 127, word: "つとめて", meaning: "早朝・朝、翌朝", core: "「早朝」を表す古文の定番", origin: "夜の明けきらない早朝から朝にかけての時間帯。前の晩の出来事の続きなら『翌朝』と訳します。", art: "healing_sun" },
+      { id: 128, word: "世・世の中", meaning: "世の中・世間、人間関係・男女の仲・夫婦の仲、一生・御代", core: "人と人との関わり・時代", origin: "広い『世間』だけでなく、2人の間の『男女の仲・夫婦の仲』や、個人の『一生』、天皇の『御代』まで文脈で訳し分けます。", art: "matchmake" },
+      { id: 129, word: "いかで・いかでか", meaning: "どうして・どのように〜だろうか、どうして〜だろうか、いや、〜ない、なんとかして", core: "疑問・反語／願望（〜たい）", origin: "疑問・反語『どうして・どのように』のほか、下に「ばや・なむ・む」などの願望・意志があれば『なんとかして』と訳します。", art: "heart_compass" },
+      { id: 130, word: "いかが・いかに", meaning: "どのように・どうして〜だろうか、どうして〜だろうか、いや〜ない、どんなにか・どれほど・なんとまぁ〜だろう", core: "「いか（どのよう）」＋係助詞「か／に」", origin: "疑問・反語の『どのように・どうして』に加え、感嘆の文脈では『どんなにか・どれほど』と程度を強調します。", art: "wake_spark" },
+      { id: 131, word: "など・などか・などて", meaning: "なぜ・どうして〜か", core: "「何と（どうして）」の音変化", origin: "「なに＋と」が変化した疑問の副詞。理由を尋ねる『なぜ・どうして〜か』（反語になることも多い）です。", art: "thought_cloud" },
+      { id: 132, word: "いつしか", meaning: "いつの間にか・早くも、（できるだけ）早く", core: "「いつ＋し＋か（いつになるか）」", origin: "過去・現在なら「もうこんな時期か」という『いつの間にか・早くも』、未来・願望なら『早く（〜したい）』になります。", art: "hourglass_path" },
+      { id: 133, word: "おのづから", meaning: "自然と・ひとりで、偶然・たまたま、万一・もしかして", core: "自（おの）づから＝自分の力ではなく自然に", origin: "人の計らいによらず成り行きに任せるイメージ。『自然と』が中心で、『たまたま』『万一・もしかして』にも広がります。", art: "young_bamboo" },
+      { id: 134, word: "なほ", meaning: "依然としてやはり、なんといってもやはり・それでもやはり、さらに・いっそう・ますます", core: "「やはり」と「さらに」の2本柱", origin: "状況が変わっても変わらない『やはり・依然として』と、程度が上乗せされる『さらに・いっそう』の2系統を押さえます。", art: "bridge_span" },
+      { id: 135, word: "いとど", meaning: "いっそう・ますます、そのうえさらに・ただでさえ・そうでなくとも", core: "「いと（とても）」が重なった強め", origin: "もともと程度が高いところへさらに加わる感覚。『いっそう・ますます』、打ち消し・推量と合わさると『ただでさえ』。", art: "radiant_awe" },
+      { id: 136, word: "げに", meaning: "本当に・なるほど", core: "実（げ）に＝実際その通りに", origin: "相手の話や眼前の様子に深く納得して『本当に・なるほど』とうなずく副詞です。", art: "ribbon_medal" },
+      { id: 137, word: "かく", meaning: "こう・このように", core: "指示副詞「か（近称）」", origin: "話し手の身近な事柄を指して『こう・このように』と言う指示副詞です（＝しか・さ）。", art: "footprints" },
+      { id: 138, word: "さ", meaning: "そう・そのように", core: "指示副詞「さ（中称）」", origin: "会話の中ですでに出た事柄を受けて『そう・そのように』と指す副詞です（「さなり＝その通りだ」）。", art: "reply_bubble" },
+      { id: 139, word: "しか", meaning: "そう・そのように", core: "指示副詞「しか（そのように）」", origin: "「さ」と同じく『そう・そのように』を表す副詞。「しかり（その通りだ）」「しかしながら」の語源です。", art: "reply_bubble" },
+      { id: 140, word: "と", meaning: "そのように・あのように", core: "指示副詞「と（ともかくも）」", origin: "「ともかくも」の「と」。「とかく（あれこれ）」「とありかかり（ああだったりこうだったり）」のように使われます。", art: "footprints" },
+      { id: 141, word: "やがて", meaning: "そのまま・引き続いて、すぐに・すぐさま・ただちに", core: "現代の「そのうち」とは逆！", origin: "古文の超ひっかけ単語！未来の「そのうちに」ではなく、間を置かず『そのまま』『すぐに・ただちに』を表します。", art: "send_letter" },
+      { id: 142, word: "すなはち", meaning: "すぐに・ただちに・即刻、つまり・言い換えれば", core: "間髪入れず「すぐに」", origin: "「やがて」と同じく『すぐに・ただちに・即刻』という意味が中心です。接続詞的に『つまり』となることもあります。", art: "send_letter" },
+      { id: 143, word: "やうやう", meaning: "しだいに・だんだんと、やっと・かろうじて", core: "漸（やうや）う＝少しずつ進む", origin: "『枕草子』冒頭「やうやう白くなりゆく山ぎは」でおなじみ。変化が少しずつ進む『しだいに・だんだんと』です。", art: "healing_sun" },
+      { id: 144, word: "やをら・やはら", meaning: "そっと・静かに・おもむろに", core: "音を立てずにゆっくり動く", origin: "「やをら・やはら」の形で、周囲に気配を感じさせないよう『そっと・静かに・おもむろに』行動する様子です。", art: "fence_peek" },
+      { id: 145, word: "なかなか（に）", meaning: "なまじ・なまじっか、かえって・むしろ", core: "中途半端にしてかえって〜", origin: "「なかなかなり」の連用形。中途半端に手を出したために『なまじっか』『かえって・むしろ』悪い結果になる文脈でよく出ます。", art: "balance_mid" },
+      { id: 146, word: "さすがに", meaning: "そうはいってもやはり、なんといってもやはり", core: "然（さ）すがに＝そうは言っても", origin: "「そう（さ）ではあるものの、やはり」という逆接気味のニュアンスで『そうはいってもやはり』と訳します。", art: "bridge_span" },
+      { id: 147, word: "かたみに", meaning: "お互いに・かわるがわる", core: "互（かた）みに＝双方向で", origin: "「形見（かたみ）」と同音ですが別語。2人以上の間で『お互いに・かわるがわる』という意味の副詞です。", art: "matchmake" },
+      { id: 148, word: "うたて", meaning: "不快に・いやな感じに、気味悪く・異様に妖しく、情けない・いやだ", core: "転（うた）て＝事態がどんどん悪い方へ", origin: "状況が悪い方へ転じていって『不快に・いやな感じに・情けない』と思う、不快感を表す副詞です。", art: "droop_rain" },
+      { id: 149, word: "なべて", meaning: "一般に・すべて・みな同様に、並一通り・普通・平凡", core: "並（な）べて＝一列に並べて", origin: "すべてを並べて同じに見ることから『一般に・すべて・みな同様に』。そこから『並一通り・普通』にもなります。", art: "balance_mid" },
+      { id: 150, word: "わざと", meaning: "わざわざ、特に・とりわけ・格別に、正式な・本格的な", core: "「業（わざ）と」＝特別に手間をかけて", origin: "わざわざ特別に手間をかけるイメージから『わざわざ』『とりわけ・格別に』『正式な・本格的な』と訳します。", art: "neat_gem" },
+      { id: 151, word: "あまた", meaning: "たくさん・数多く", core: "数多（あまた）＝数量が非常に多い", origin: "「数多（あまた）」の字の通り、人数や品物などが『たくさん・数多く』あることを表します。", art: "wildcard_star" },
+      { id: 152, word: "ここら・そこら", meaning: "たくさん・数多く、たいそう・はなはだしく", core: "「これほどたくさん」という強調", origin: "場所の「ここ・そこ」ではなく、数量や程度が『たくさん・数多く』『たいそう・はなはだしく』あることを表す副詞です。", art: "wildcard_star" },
+      { id: 153, word: "え", meaning: "〜することができない", core: "陳述の副詞「え〜打消」", origin: "必ず下に打消（ず・じ・まじ等）を伴い、能力・状況的に『〜することができない（不可能）』を表します。", art: "dodge_season" },
+      { id: 154, word: "な〜そ", meaning: "〜するな・〜しないでくれ・〜してはならない", core: "呼応の禁止「な〜そ」", origin: "「な＋動詞の連用形＋そ」の形で、相手の行動をやさしく（または強く）制止する『〜するな・〜しないでくれ』です。", art: "hide_screen" },
+      { id: 155, word: "おほかた", meaning: "まったく・少しも・決して（〜ない）、だいたい・概して", core: "大方＝打消の有無で意味が変わる！", origin: "下に打消を伴うと『まったく・少しも〜ない』、打消がなければ現代と同じく『だいたい・概して』と訳します。", art: "balance_mid" },
+      { id: 156, word: "さらに", meaning: "まったく・少しも・決して（〜ない）、実に", core: "「さらに〜打消」＝全面否定", origin: "下に打消を伴うときは「改めて〜しない」→『まったく・少しも〜ない』という強い否定になります。", art: "hide_screen" },
+      { id: 157, word: "世に", meaning: "まったく・少しも・決して（〜ない）、実に・非常に", core: "世の中でこれほど〜ない／実に〜だ", origin: "打消と結ぶと『まったく・決して〜ない』、肯定文では『実に・非常に』と程度を強める働きをします。", art: "radiant_awe" },
+      { id: 158, word: "絶えて", meaning: "まったく・少しも・決して（〜ない）", core: "「絶えて〜打消」＝ぷっつり絶える", origin: "「世の中に絶えて桜のなかりせば」が有名。下に打消を伴って『まったく・少しも〜ない』を表します。", art: "left_behind" },
+      { id: 159, word: "つゆ", meaning: "まったく・少しも・決して（〜ない）", core: "露（つゆ）ほどの少しも〜ない", origin: "小さな「露（つゆ）」一粒ほども〜ない、という比喩から、打消と結んで『まったく・少しも〜ない』になります。", art: "droop_rain" },
+      { id: 160, word: "ゆめ・ゆめゆめ", meaning: "まったく・少しも・決して（〜ない）、決して（〜するな）", core: "努（ゆめ）＝強い否定・禁止", origin: "「夢」ではなく「努（つとめて）」が語源。打消を伴えば『決して〜ない』、禁止を伴えば『決して〜するな』です。", art: "endure_flame" },
+      { id: 161, word: "つやつや", meaning: "まったく・少しも・決して（〜ない）", core: "「つやつや〜打消」＝跡形もなく", origin: "「つや（艶）」とは関係なく、打消を伴って『まったく・少しも〜ない』という全面否定を表す副詞です。", art: "hide_screen" },
+      { id: 162, word: "をさをさ", meaning: "ほとんど（〜ない）", core: "「をさをさ〜打消」＝あまり〜ない", origin: "長々（をさをさ）が語源。「十分には〜ない」ことから、打消を伴って『ほとんど（〜ない）・あまり（〜ない）』と訳します。", art: "balance_mid" },
+      { id: 163, word: "よも", meaning: "まさか（〜ないだろう）", core: "「よも〜じ／まじ」＝打消推量", origin: "下に打消推量（じ・まじ等）を伴い、『まさか（〜ないだろう）』と強く打ち消して推量する副詞です。", art: "wake_spark" },
+      { id: 164, word: "あなかしこ", meaning: "決して（〜するな）", core: "ああ畏れ多い→決して〜するな", origin: "「あな（ああ）＋かしこ（畏れ多い）」が原義。手紙の結びや、相手に強く念を押す禁止『決して（〜するな）』に使います。", art: "wise_scroll" },
+      { id: 165, word: "ためらふ", meaning: "気持ちを静める・体を休める・病勢を落ち着かせる、迷ってぐずぐずする・躊躇する・ためらう", core: "心を落ち着かせて整える", origin: "現代の「躊躇する」だけでなく、乱れた心や体調を『落ち着かせる・休める』という意味が古文では重要です。", art: "warm_tea" },
+      { id: 166, word: "やすらふ", meaning: "気持ちを静める・身体を休める・病勢を落ち着かせる、迷ってぐずぐずする・躊躇する・ためらう", core: "休（やす）らふ＝立ち止まって一息", origin: "「休む」に反復「ふ」がついた語。歩みを止めて『休む・たたずむ』ことと、迷って『ためらう』の両方を表します。", art: "warm_tea" },
+      { id: 167, word: "かたらふ", meaning: "親しく語る・語り合う、立ち止まる・一息いれる・休息する、契る・夫婦の関係を結ぶ、相談する・仲間に引き入れる・説得する", core: "「語る」＋反復「ふ」＝親密に話し込む", origin: "じっくり話し込むことから『親しく語り合う』、男女なら『夫婦の契りを結ぶ』、戦略なら『相談する・仲間に引き入れる』に広がります。", art: "matchmake" },
+      { id: 168, word: "住む", meaning: "住む、（女のもとに）通う・通ってともに暮らす", core: "通い婚で夫が妻の家に「通う」", origin: "平安時代の通い婚では、男性が女性の屋敷に通い続けて夫婦として暮らすことを「住む」と表現します。", art: "sit_tatami" },
+      { id: 169, word: "やむ", meaning: "そのままになる・終わる、気持がおさまる・なおる", core: "止（や）む＝途中で終わる／収まる", origin: "進行していたことが途切れて『そのまま終わる』や、怒り・病気が『おさまる・なおる』という意味になります。", art: "hourglass_path" },
+      { id: 170, word: "うつろふ", meaning: "移り行く、変わってゆく・色あせる、心変わりする", core: "移（うつ）る＋反復「ふ」", origin: "花の色や季節が少しずつ『変わってゆく・色あせる』様子から、人の愛情が『心変わりする』ことにも使われます。", art: "glow_blossom" },
+      { id: 171, word: "見出す", meaning: "外を見る、見つけ出す", core: "「見いだす」＝視線を外へ出す", origin: "建物の内側から御簾や格子を通して外の方へ視線を向ける『外を見る（眺める）』という意味が古文頻出です。", art: "fence_peek" },
+      { id: 172, word: "もてなす", meaning: "振る舞う、処理する・待遇する・取り扱う・世話をする、もてはやす・大切にする・優遇する", core: "「持って成す」＝そのように扱う", origin: "自分自身をどう扱うか＝『振る舞う』、他人をどう扱うか＝『待遇する・世話をする』、特に手厚くすれば『大切にする』です。", art: "care_hands" },
+      { id: 173, word: "あつかふ", meaning: "面倒を見る・世話をする・看病する、もてあます", core: "手をかけて処理・世話をする", origin: "現代の「扱う」から、病人や子どもに手を尽くして『面倒を見る・看病する』、逆に手に負えず『もてあます』となります。", art: "care_hands" },
+      { id: 174, word: "あくがる", meaning: "さまよう・うわの空になる、さまよい歩く・浮かれ出る", core: "在処（ありか）＋離（か）る＝心が抜け出る", origin: "「憧れる」の語源。魂が自分の体（在処）から離れて『うわの空になる』、また『さまよい歩く・浮かれ出る』様子です。", art: "thought_cloud" },
+      { id: 175, word: "あふ", meaning: "結婚する・男女が契る、たえられない・我慢できない、〜しきれない、かまわないだろう・差し支えないだろう", core: "四段「逢ふ」／下二段「敢ふ」", origin: "四段活用（合ふ・逢ふ）なら『結婚する・契る』、下二段活用（敢ふ）で打消を伴うと『我慢できない・〜しきれない』になります。", art: "matchmake" },
+      { id: 176, word: "しほたる", meaning: "涙を流す・涙で袖が濡れる", core: "潮（しほ）＋垂（た）る＝海藻の潮水のように涙が垂れる", origin: "海水がぽたぽた垂れるイメージから、悲しみのあまり着物や袖が濡れるほど『涙を流す』という和歌・物語の定番表現です。", art: "droop_rain" },
+      { id: 177, word: "かきくらす", meaning: "空を暗くする・あたり一面を暗くする、心を暗くする・悲しみにくれる", core: "掻（か）き＋暗（くら）す", origin: "「かき」は強意の接頭語。雪や雲が『空を暗くする』、涙で目の前や『心を暗くする（悲しみにくれる）』を表します。", art: "droop_rain" },
+      { id: 178, word: "まどふ", meaning: "迷う・悩む・途方にくれる・うろたえる・心が乱れる、ひどく〜する", core: "惑（まど）ふ＝道や心が乱れ迷う", origin: "判断がつかず『迷う・うろたえる・心が乱れる』が基本。動詞の下につくと「慌てふためいてひどく〜する」と強調します。", art: "dodge_season" },
+      { id: 179, word: "たばかる", meaning: "考えをめぐらす・工夫する、だます・たくらむ", core: "手（た）＋計（はか）る＝知恵を絞る", origin: "現代の「謀る（だます）」だけでなく、どうすればよいか『考えをめぐらす・工夫する』という中立的な意味もよく出ます。", art: "puzzle_fit" },
+      { id: 180, word: "すさぶ", meaning: "興じる・楽しむ・気の向くまま、（なにかを）する・慰みに（なにかを）する", core: "心の赴くままに遊ぶ・興じる", origin: "「遊ぶ（すさぶ）」に由来し、興に乗って気の向くままに笛を吹いたり絵を描いたりして『楽しむ・慰みに行う』ことです。", art: "fan_poem" },
+      { id: 181, word: "すまふ", meaning: "抵抗する・争う・さからう、辞退する・断る・いやがる", core: "相撲（すまふ）＝押し合って抵抗する", origin: "「相撲（すもう）」の語源。相手の求めに対して押し返すように『抵抗する・さからう』、やんわり『辞退する・断る』です。", art: "dodge_season" },
+      { id: 182, word: "まねぶ", meaning: "まねる、伝える・書き記す・学習する", core: "「学ぶ（まなぶ）」と同源", origin: "手本を『まねる』ことから知識を『学習する』、見聞きしたことをそのまま『伝える・書き記す』へ意味が広がります。", art: "habit_loop" },
+      { id: 183, word: "ねぶ", meaning: "年をとる・成長する・ふける、大人びる・ませる", core: "年（ね）ぶ＝年齢を重ねる", origin: "「年を重ねる（ふける）」が原義。子どもが『成長する・大人びる』ことにも、大人が『年をとる・老ける』ことにも使います。", art: "young_bamboo" },
+      { id: 184, word: "おきつ", meaning: "指図する・命令する、計画する・決めておく・処理する、取り扱う・取り計らう", core: "置（お）きつ＝あらかじめ定めておく", origin: "「掟（おきて）」と同源。物事の段取りを決めるところから『指図する・命令する』『計画する・処理する』になります。", art: "wise_scroll" },
+      { id: 185, word: "うれふ", meaning: "訴える・不平を言う", core: "愁（うれ）ふ＝つらさを誰かに訴える", origin: "現代の「憂える（心配する）」だけでなく、不満や苦しみを上位の人などに『訴える・不平を言う』意味が頻出です。", art: "reply_bubble" },
+      { id: 186, word: "むすぶ", meaning: "作る・できる、契る・約束する・安否を問う、（水などを）すくう", core: "つなぎ合わせて形にする", origin: "バラバラのものを一つにして『作る・約束する』が核。「掬（むす）ぶ」なら両手を合わせて『（水を）すくう』になります。", art: "puzzle_fit" },
+      { id: 187, word: "とぶらふ", meaning: "訪ねる・尋ねる・探し求める、見舞う、弔う・供養する", core: "「問（と）ふ」＋反復「ふ」", origin: "声をかけに行くのが原義。相手のもとへ『訪ねる』、病気の人を『見舞う』、亡くなった人を『弔う・供養する』へ展開します。", art: "accompany" },
+      { id: 188, word: "やつす", meaning: "目立たない服装にする・質素にする・みすぼらしくする、出家する", core: "やつれるように姿を変える", origin: "お忍びの恋や出家の際、あえて立派な衣装を脱いで『目立たない服装にする・質素にする』、さらには『出家する』を表します。", art: "hide_screen" },
+      { id: 189, word: "さはる", meaning: "差し障る・差し支える・妨げられる", core: "障（さは）る＝邪魔が入る", origin: "「差し障り」の「障る」。予定や行動に何かが引っかかって『差し支える・妨げられる』という意味です。", art: "dodge_season" },
+      { id: 190, word: "かしこまる", meaning: "恐縮する・恐縮して正座する・お礼を申し上げる・謹慎する", core: "畏（かしこ）まる＝恐れ入って身を縮める", origin: "高貴な人の前で『恐縮する・正座する』のが原義。そこから『お礼を申し上げる』や罰を受けて『謹慎する』にもなります。", art: "sit_tatami" },
+      { id: 191, word: "かこつ", meaning: "嘆く・不平を言う", core: "託（かこ）つ＝何かのせいにして嘆く", origin: "「かこつける」の語源。つらい気持ちや恨みを何かに寄せて『嘆く・不平を言う・恨み言を言う』という意味です。", art: "droop_rain" },
+      { id: 192, word: "わく", meaning: "分ける・区別する、理解する・識別する", core: "分（わ）く＝AとBを切り分ける", origin: "「分かる」のもとになった動詞。物事をはっきり『分ける・区別する』ことから、頭の中で『理解する・識別する』になります。", art: "puzzle_fit" },
+      { id: 193, word: "つつむ", meaning: "遠慮する・はばかる", core: "慎（つつ）む＝気持ちを包み隠す", origin: "自分の本音や行動を外に出さず包み込むイメージから、周囲に『遠慮する・はばかる』という意味になります。", art: "hide_screen" },
+      { id: 194, word: "あらまほし", meaning: "理想的だ・望ましい", core: "あり＋まほし（あってほしい）", origin: "「あり（ラ変）」＋願望「まほし」。『そうあってほしいほど理想的だ・望ましい』というプラス評価の形容詞です。", art: "ribbon_medal" },
+      { id: 195, word: "らうらうじ", meaning: "巧みだ・もの慣れている・気がきいている・配慮が行き届いている、上品だ・うつくしい", core: "労（らう）を積んで洗練されている", origin: "「労々（らうらう）し」に由来。場数を踏んで『気がきいている・巧みだ』、また『上品で美しい』という褒め言葉です。", art: "neat_gem" },
+      { id: 196, word: "うるせし", meaning: "賢い・優れている、巧みだ・優れている", core: "現代の「うるさい」とは真逆！", origin: "古文では「気がきいていて『賢い・優れている・巧みだ』」という最上級の褒め言葉です（後に「細かいことに気がつきすぎて面倒→うるさい」へ変化）。", art: "wise_scroll" },
+      { id: 197, word: "はかばかし", meaning: "しっかりしている・きちんとしている、はっきりしている", core: "捗々（はかばか）し＝手際よく確かなさま", origin: "物事の進みや人の態度が『しっかりしている・はっきりしている』。打消を伴って「はかばかしからず（ぱっとしない）」でよく出ます。", art: "neat_gem" },
+      { id: 198, word: "をさをさし", meaning: "しっかりしている、大人びている", core: "長々（をさをさ）し＝リーダーらしい", origin: "「長（をさ）」のように『しっかりしている・大人びている』という意味です（副詞「をさをさ（ほとんど〜ない）」と区別！）。", art: "wise_scroll" },
+      { id: 199, word: "さうなし", meaning: "比べるものがない・すばらしい", core: "双（さう）無し＝二つと並ぶものがない", origin: "漢字は「双無し」。相手になるものがいないほど『比べるものがない・すばらしい』、または「ためらいなく・簡単に」の意味もあります。", art: "ribbon_medal" },
+      { id: 200, word: "くまなし", meaning: "暗いところがない・影がない、何でも知っている・行きとどいている", core: "隈（くま＝隅・物陰）＋無し", origin: "「隅（くま）」が一つもないことから、月が曇りなく『明るい』、また隠し事や死角がなく『何でも知っている・行き届いている』です。", art: "lantern_clear" },
+      { id: 201, word: "ずちなし", meaning: "どうしようもない・手のうちようがない・困り果てる", core: "術（ずち）無し＝打つ手がない", origin: "「術（じゅつ→ずち）」がない、つまり『どうしようもない・手の打ちようがない・困り果てる』という意味です。", art: "tired_sweat" },
+      { id: 202, word: "さがなし", meaning: "意地が悪い・口やかましい、いたずらだ", core: "性（さが）無し＝性質が良くない", origin: "「性（さが＝性質）」が良くないことから、大人なら『意地が悪い・口やかましい』、子どもなら『いたずらだ』と訳します。", art: "loud_crowd" },
+      { id: 203, word: "あいなし", meaning: "気に入らない・つまらない・不都合である、なんとなく・わけもなく・むやみに", core: "あや無し（筋道が立たない）の音変化", origin: "「あや（条理）無し」から変化。筋が通らず『つまらない・気に入らない』、連用形「あいなう」で『わけもなく・むやみに』。", art: "balance_mid" },
+      { id: 204, word: "まさなし", meaning: "よくない・見苦しい・常識はずれである、予想外だ・思いもかけない・びっくりだ", core: "正（まさ）無し＝正しくない・普通でない", origin: "「正（まさ＝正しいこと）」がないことから『よくない・見苦しい』、常識を外れるほど『思いもかけない』という意味です。", art: "wake_spark" },
+      { id: 205, word: "はかなし", meaning: "頼りない・むなしい・はかない、ちょっとしたことだ・取るに足りない・たわいない", core: "果（はか）無し＝手応え・あてがない", origin: "「はか（めど・あて）」がないのが原義。長く続かず『頼りない・むなしい』、あるいは規模が小さく『ちょっとしたことだ』。", art: "hourglass_path" },
+      { id: 206, word: "こころづきなし", meaning: "気にくわない・好感がもてない・心ひかれない", core: "心付き無し＝心がそちらに付かない", origin: "自分の気持ちが相手に寄り添わない様子から、『気にくわない・好感がもてない・心ひかれない』という意味になります。", art: "dodge_season" },
+      { id: 207, word: "あへなし", meaning: "期待はずれだ・落胆している・張り合いがない、はかない・どうしようもない", core: "敢（あ）へ無し＝張り合いが抜ける", origin: "動詞「敢ふ（こらえる）」の否定から。当てにしていたことが崩れて『期待はずれだ・がっかりだ・張り合いがない』を表します。", art: "droop_rain" },
+      { id: 208, word: "おほけなし", meaning: "身のほど知らずだ・分不相応だ・おそれ多い", core: "大きな気（大気）＝身分を超えた大望", origin: "自分の身分に釣り合わない大それた望みを抱く様子から、『身のほど知らずだ・分不相応だ・おそれ多い』と訳します。", art: "noble_crown" },
+      { id: 209, word: "よしなし", meaning: "理由がない、方法がない、つまらない・意味がない、関係がない・縁がない", core: "由（よし＝理由・方法・縁）＋無し", origin: "名詞「よし（由）」の否定。文脈に応じて『理由がない』『方法がない』『つまらない』『関係がない』と訳し分けます。", art: "dodge_season" },
+      { id: 210, word: "はしたなし", meaning: "中途半端だ・どっちつかずだ、みっともない・きまり悪い、そっけない・愛想がない、はなはだしい・激しい", core: "端（はした）無し＝落ち着き場所がない", origin: "どちらにも付かず『中途半端だ』が核。そこから場の空気に合わず『みっともない』、態度が『そっけない』、程度が『激しい』へ。", art: "balance_mid" },
+      { id: 211, word: "しどけなし", meaning: "だらしない・乱れている・怠慢だ、無造作だ・くつろいでいる・気楽だ・ゆったりしている", core: "解（と）け＋無し＝きっちり締まっていない", origin: "マイナスに評価すれば『だらしない・乱れている』、気負わない自然な魅力として見れば『無造作だ・くつろいでいる』になります。", art: "warm_tea" },
+      { id: 212, word: "いぎたなし", meaning: "寝坊だ・ぐっすり寝込んでいる", core: "寝（い）＋汚（ぎたな）し＝寝相・寝起きが悪い", origin: "「寝（い＝睡眠）」が汚い、つまり朝になっても起きられず『寝坊だ・ぐっすり寝込んでいる』という意味です。", art: "sick_bed" },
+      { id: 213, word: "ひとわろし", meaning: "みっともない・体裁が悪い", core: "人（ひと）＋悪（わろ）し＝人前での見栄えが悪い", origin: "他の人から見て『みっともない・体裁が悪い・外聞が悪い』と感じられる様子を表す形容詞です。", art: "mirror_seen" },
+      { id: 214, word: "いぶせし", meaning: "うっとうしい・気が晴れない・不快だ、気がかりだ・気になる", core: "煙や霧で視界も心も晴れない", origin: "「いぶす（燻す）」と同源。煙が立ち込めてもやもやするように、心が『うっとうしい・気が晴れない・気がかりだ』となります。", art: "thought_cloud" },
+      { id: 215, word: "かたはらいたし", meaning: "苦々しい・腹立たしい・見苦しい・聞き苦しい・みっともない、気の毒だ・心苦しい、きまり悪い・恥ずかしい", core: "傍（かたはら）＋痛（いた）し＝そばで見ていて心が痛む", origin: "そばで見聞きしていて居たたまれないのが核。滑稽・無作法なら『見苦しい・聞き苦しい』、同情なら『気の毒だ』、自分なら『恥ずかしい』。", art: "eye_care" },
+      { id: 216, word: "こちたし", meaning: "うるさい・煩わしい、大げさだ・仰々しい、非常に多い・はなはだしい・おびただしい", core: "言痛（こといた）し＝言葉がうるさいほど多い", origin: "「言（こと）＋痛し」の音変化。人の噂や言葉が多くて『うるさい・煩わしい』→物事が『大げさだ・非常に多い』へ広がります。", art: "loud_crowd" },
+      { id: 217, word: "かしこし", meaning: "おそれ多い・もったいない・尊い、賢い・優れている・立派だ・ありがたい、都合がよい・運がよい・うまい、はなはだしく", core: "畏（かしこ）し／賢（かしこ）し", origin: "「畏し」なら身分の高い人に対して『おそれ多い・もったいない』、「賢し」なら能力が『賢い・優れている』と訳します。", art: "noble_crown" },
+      { id: 218, word: "けし", meaning: "異様だ・変だ・よくない、不誠実だ・とがめるべきだ", core: "怪（け）し＝普通と違っておかしい", origin: "「けしからぬ（怪しからぬ）」の語幹。普通ではなく『異様だ・変だ・よくない』という意味です。", art: "wake_spark" },
+      { id: 219, word: "わびし", meaning: "つらい・苦しい・やりきれない・困ったことだ、わびしい・心細い・貧しい", core: "動詞「わぶ」の形容詞化", origin: "気力が萎えるほど『つらい・やりきれない・困ったことだ』が中心。環境が寂しければ『わびしい・心細い』になります。", art: "droop_rain" },
+      { id: 220, word: "こころぐるし", meaning: "気の毒だ・かわいそうだ・つらい、気がかりだ・心配だ", core: "心＋苦し＝相手のことを思うと胸が苦しい", origin: "他人の境遇に同情して『気の毒だ・かわいそうだ』、先行きを案じて『気がかりだ・心配だ』と感じる優しい心情です。", art: "care_hands" },
+      { id: 221, word: "まだし", meaning: "まだ早い・まだその時期ではない・未熟だ", core: "「未（ま）だし」＝まだ到達していない", origin: "「まだ」を形容詞化した語。季節やタイミングが『まだ早い・まだその時期ではない』、技量が『未熟だ』を表します。", art: "hourglass_path" },
+      { id: 222, word: "さかし", meaning: "賢い・優れている・巧みだ、しっかりしている・気丈だ、利口ぶっている・こざかしい", core: "賢（さか）し＝頭が切れる", origin: "知恵が働いて『賢い・優れている』、気性が『しっかりしている』。ただし皮肉を込めると『利口ぶっている・こざかしい』になります。", art: "wise_scroll" },
+      { id: 223, word: "まばゆし", meaning: "まぶしい、美しい・立派だ・すばらしい、きまりが悪い・恥ずかしい", core: "目（ま）＋映（は）ゆし＝目がくらむほど", origin: "光が強くて『まぶしい』が原義。相手の美しさがまぶしいなら『立派だ・すばらしい』、自分が照れるなら『恥ずかしい』です。", art: "radiant_awe" },
+      { id: 224, word: "かたじけなし", meaning: "おそれ多い・申し訳ない、おそれ多い・もったいない・ありがたい、恥ずかしい・面目ない", core: "忝（かたじけな）し＝身にあまる光栄で恐縮", origin: "目上の人からの厚意に対し、もったいなくて『おそれ多い・申し訳ない・ありがたい』と深く感謝・恐縮する気持ちです。", art: "kimono_gift" },
+      { id: 225, word: "ねたし", meaning: "くやしい・しゃくだ・にくらしい、妬ましいほど立派だ・すぐれている", core: "妬（ねた）し＝羨ましくて悔しい", origin: "「ねたましい」の古語。負けた・先を越されたときに『くやしい・しゃくだ・にくらしい』、感嘆して『妬ましいほど立派だ』。", art: "endure_flame" },
+      { id: 226, word: "しげし", meaning: "（何かが）多い・たくさんある、しきりに・絶え間ない・忙しい", core: "繁（しげ）し＝草木のようにびっしり生い茂る", origin: "草木が茂るように数や回数が『多い・たくさんある』、人の出入りや仕事が『絶え間ない・忙しい』という意味です。", art: "young_bamboo" },
+      { id: 227, word: "すごし", meaning: "気味が悪い・ぞっとするほど恐ろしい、さびしい・殺風景だ、すばらしい・うつくしい", core: "凄（すご）し＝背筋が寒くなるほど", origin: "現代の「すごい」と違い、静まり返って『ぞっとするほど恐ろしい』『さびしい・殺風景だ』が基本。転じて美しさの極みにも。", art: "moon_gaze" },
+      { id: 228, word: "いたし", meaning: "とてもよい・すばらしい、とても悪い・ひどい、とても・はなはだしく、それほど・あまり", core: "甚（いた）し＝程度がはなはだしい", origin: "「痛い」ではなく「甚だしい」の意。連用形「いたく（いたう）」の形で『とても・ひどく・たいそう』と程度を強めます。", art: "radiant_awe" },
+      { id: 229, word: "おぼろけなり", meaning: "並ひととおりだ・ありきたりだ、並ひととおりではない・格別だ", core: "「おぼろけ」＝ぼんやりして普通", origin: "単独なら『並ひととおりだ』ですが、下に打消を伴って「おぼろけならぬ（＝並ひととおりではない・格別だ）」でよく出題されます。", art: "rare_gem" },
+      { id: 230, word: "なのめなり", meaning: "並ひととおりだ・普通だ・平凡だ、不十分だ・いい加減だ、並ひととおりでない・格別だ", core: "斜（なの）めなり＝まっすぐ完璧ではない", origin: "「おぼろけなり」と同様、打消（〜ず・〜ならぬ）を伴う「なのめならず（＝並々でない・格別だ）」の形で頻出します。", art: "balance_mid" },
+      { id: 231, word: "清らなり・けうらなり", meaning: "清らかで美しい、きちんとしている・整っていて美しい", core: "最高の「清らかで気高い美」", origin: "『源氏物語』で光源氏などに使われる最高級の美意識。汚れがなく『清らかで美しい・整っていて美しい』様子です。", art: "neat_gem" },
+      { id: 232, word: "まほなり", meaning: "欠点がなくすぐれている・完全である、まともであるさま", core: "真（ま）＋秀（ほ）＝完全無欠", origin: "「かたほ（不完全）」の対義語。欠けたところがなく『完全である・まともである』という意味です。", art: "ribbon_medal" },
+      { id: 233, word: "あらはなり", meaning: "はっきり見える・丸見えである、明らかである・露骨である", core: "顕（あらは）なり＝隠れず外に出ている", origin: "御簾や扇などで隠すべきものが『はっきり見える・丸見えである』、態度が『露骨である』という意味です。", art: "lantern_clear" },
+      { id: 234, word: "あながちなり", meaning: "強引だ・無理やりだ・いちずだ、むやみに・あまりに", core: "強（あなが）ちなり＝無理押しする", origin: "道理を押し切って『強引だ・無理やりだ・いちずだ』と振る舞う様子を表します。", art: "lean_pillar" },
+      { id: 235, word: "せちなり", meaning: "切実である・ひたすらだ、大切である・さしせまっている", core: "切（せち）なり＝思いが差し迫っている", origin: "漢字では「切なり」。心からの願いが『切実である・ひたすらだ』、状況が『さしせまっている』ことを表します。", art: "heart_compass" },
+      { id: 236, word: "とみなり", meaning: "急だ", core: "頓（とみ）なり＝突然・急ぎ", origin: "「頓（とみ）に」の名詞・形容動詞化。「とみのこと＝急用・急なこと」のように『急だ』という意味で使います。", art: "send_letter" },
+      { id: 237, word: "うちつけなり", meaning: "急だ・突然だ・にわかだ、軽率だ・考えが浅い・場当たりだ", core: "打ち付け＝前置きなくぶっつけ本番", origin: "準備や前触れもなくぶっつけに行うことから『急だ・突然だ・にわかだ』、思慮が浅く『軽率だ・場当たりだ』になります。", art: "wake_spark" },
+      { id: 238, word: "さらなり", meaning: "言うまでもない・もちろんだ", core: "更（さら）なり＝改めて言う必要がない", origin: "「さらにも言はず」の略。「今さら改めて言うまでもない＝『言うまでもない・もちろんだ』」と覚えます。", art: "ribbon_medal" },
+      { id: 239, word: "ねんごろなり・ねむごろなり", meaning: "心をこめて丁寧だ・熱心だ、親密だ・仲むつまじい", core: "懇（ねんごろ）なり＝誠意を尽くす", origin: "現代の「懇ろ」と同じく、細やかに気を配って『心をこめて丁寧だ・熱心だ』、男女なら『親密だ・仲むつまじい』です。", art: "care_hands" },
+      { id: 240, word: "おいらかなり", meaning: "穏やかだ・おっとりしている、率直である・素直である", core: "角が立たず穏やかでおっとり", origin: "感情を荒立てず『穏やかだ・おっとりしている』、飾らず『率直である・素直である』という好印象を表す語です。", art: "warm_tea" },
+      { id: 241, word: "あやにくなり", meaning: "意地が悪い・にくらしいほどひどい、都合が悪い・間が悪い・あいにく", core: "「あいにく」の語源", origin: "相手の気持ちに逆らって『意地が悪い・にくらしい』、タイミングが合わず『都合が悪い・あいにく』という意味です。", art: "dodge_season" },
+      { id: 242, word: "おぼえ", meaning: "評判・人望・うわさ・世評、寵愛・信任", core: "周囲からどう「思われ（覚え）」ているか", origin: "「おぼゆ（思われる）」の名詞形。世間からの『評判・人望』、帝や主君からの『寵愛・信任』という重要名詞です。", art: "bloom_crown" },
+      { id: 243, word: "ひま", meaning: "間・すき間、絶え間・合間、時間的ゆとり・暇・自由な時間", core: "空間や時間の「すき間」", origin: "障子の『すき間』から、雨が止む『合間・絶え間』、そして『時間的ゆとり・暇』へと意味が広がります。", art: "fence_peek" },
+      { id: 244, word: "いとま", meaning: "時間的ゆとり・暇・余裕、休むこと・勤めをやめること・休暇、別れること", core: "仕事や相手から手を放す「休み・別れ」", origin: "『時間的ゆとり・暇』のほか、宮仕えを下がる『休暇・退職』、人との『別れ（おいとま）』も表します。", art: "warm_tea" },
+      { id: 245, word: "才", meaning: "教養・学才・学問、技能・才能・美術", core: "「ざえ」＝特に漢学の教養", origin: "「ざえ」と読みます。平安貴族にとって必須の『漢学の教養・学問』や、音楽・絵画などの『技能・才能』を指します。", art: "wise_scroll" },
+      { id: 246, word: "よろこび", meaning: "喜び・お祝い、お礼", core: "昇進の「お祝い」・感謝の「お礼」", origin: "嬉しい感情だけでなく、昇進・任官したときの『お祝い』や、挨拶に伺う『お礼（拝賀）』を指すのが古文の特徴です。", art: "ribbon_medal" },
+      { id: 247, word: "こころばへ", meaning: "気立て・性質、心遣い・気配り、趣・風情・趣意", core: "心の延（は）え＝心が外に伸び現れたもの", origin: "「心＋延べ」に由来。その人の『気立て・性質』、贈り物に添える『心遣い』、和歌や庭の『趣・風情』と幅広く訳します。", art: "sparkle_smile" },
+      { id: 248, word: "こころづくし", meaning: "もの思いをすること、気をもむこと・心労の多いこと", core: "心＋尽くし＝心の限りをすり減らす", origin: "『小倉百人一首』の「木の間より〜」でも有名。悩みの種が多く『もの思いをすること・気をもむこと』を表します。", art: "thought_cloud" },
+      { id: 249, word: "そこ", meaning: "あなた（二人称）", core: "場所の「そこ」→二人称「あなた」", origin: "相手を直接指さず、相手のいる場所「そこ」で呼ぶ敬意・親しみを込めた二人称代名詞『あなた』です。", art: "footprints" },
+      { id: 250, word: "ここ", meaning: "このわたし（一人称）、あなた（二人称）", core: "場所の「ここ」→自分／相手", origin: "「ここ」は話し手の側を指して『このわたし（一人称）』になることが多いですが、文脈により『あなた』にもなります。", art: "footprints" },
+      { id: 251, word: "かれ", meaning: "あの人、あれ・あのもの", core: "彼（かれ）＝離れた「あの人／あれ」", origin: "現代の「彼（男性）」と違い、男女を問わず『あの人』、また事物を指して『あれ・あのもの』と訳します。", art: "accompany" },
+      { id: 252, word: "それ", meaning: "その人、あなた（二人称）", core: "中称「それ」→その人／あなた", origin: "話題に上った『その人』を指すほか、対話している相手を『あなた（二人称）』と呼ぶのにも使われます。", art: "accompany" },
+      { id: 253, word: "これ", meaning: "この人、このわたし（一人称）、あなた（二人称）", core: "近称「これ」→この人／わたし", origin: "目の前の『この人』や、自分を指す『このわたし』など、指示代名詞が人称代名詞として使われる典型例です。", art: "accompany" },
+      { id: 254, word: "あなた", meaning: "あちら・こちら", core: "彼方（あなた）＝現代の「あなた」ではない！", origin: "古文の「あなた」は二人称ではなく場所・方向を表す『あちら（＝向こう側）』、あるいは時間的な『以前・以後』です。", art: "heart_compass" },
+      { id: 255, word: "そなた", meaning: "そちら・その方面、あなた・お前", core: "其方（そなた）＝そちら／あなた", origin: "場所・方向を表す『そちら・その方面』と、相手を指す二人称『あなた・お前』の両方で使われます。", art: "heart_compass" },
+      { id: 256, word: "こなた", meaning: "こちら・こっち、このわたし（一人称）", core: "此方（こなた）＝こちら／わたし", origin: "自分側の方向『こちら・こっち』を表すほか、話し手自身や身内を指す『このわたし（こちらの方）』にもなります。", art: "heart_compass" },
+      { id: 257, word: "そのかみ", meaning: "その当時・その昔・往時", core: "其（そ）の上（かみ）＝昔その頃", origin: "「かみ」は時間的にさかのぼった昔のこと。「その上（かみ）」から『その当時・その昔』という意味になります。", art: "hourglass_path" },
+      { id: 258, word: "せうと", meaning: "兄・弟", core: "背（せ）＋人（ひと）＝姉妹から見た男兄弟", origin: "女性から見た『男きょうだい（兄・弟）』を指す語です（『兄人』と書きますが弟のことも「せうと」と言います）。", art: "accompany" },
+      { id: 259, word: "おとうと・おとと", meaning: "弟・妹", core: "弟人（おとひと）＝年下のきょうだい", origin: "「おと（年下）＋ひと」の音変化。現代と違い、男性だけでなく女性の『妹』も含めて年下のきょうだいを指します。", art: "accompany" },
+      { id: 260, word: "いも", meaning: "いとしいあなた（妻・恋人）", core: "妹（いも）＝男性から愛する女性への呼びかけ", origin: "もともとは兄弟の「妹」でしたが、古代〜中古では男性が妻や恋人を親愛を込めて呼ぶ『いとしいあなた』の定番です。", art: "call_love" },
+      { id: 261, word: "つま", meaning: "夫・妻", core: "配偶者の「夫」でも「妻」でも使う", origin: "古文の「つま」は女性（妻）だけでなく、女性から見た『夫』のことも指します（「夫」と漢字で書くことも多いです）。", art: "matchmake" },
+      { id: 262, word: "はらから", meaning: "兄弟・姉妹", core: "腹（はら）＋族（から）＝同じ母から生まれた者", origin: "同じ母親の「腹」から生まれたという意味で、男女を問わず『兄弟・姉妹』を表します。", art: "accompany" },
+      { id: 263, word: "かたへ", meaning: "片方・半分・一部分、側・傍ら・そば・身近、仲間・同僚・兄弟", core: "片辺（かたへ）＝かたわら・片方", origin: "全体の『片方・一部分』、すぐ近くの『側・そば』、そして自分の側にいる『仲間・同僚』と意味が広がります。", art: "accompany" },
+      { id: 264, word: "ほど", meaning: "間・うち・時・ころ、距離・広さ・あたり、身分・地位・年齢、様子・ありさま", core: "程（ほど）＝時間・空間・身分の「程度」", origin: "時間なら『間・ころ』、空間なら『距離・あたり』、社会的な位置なら『身分・地位』、状態なら『様子』と万能に訳します。", art: "hourglass_path" },
+      { id: 265, word: "かぎり", meaning: "限度・限界・期限、時期・機会・あいだ、最後・臨終、全部・すべて", core: "限り＝端まで行き着くところ", origin: "限界点の『限度・期限』、命の終わりなら『最後・臨終』、範囲の端から端まで全部なら『すべて』になります。", art: "bridge_span" },
+      { id: 266, word: "きは", meaning: "端・限り・終わり・限界、程度・身分", core: "際（きは）＝境目・分際", origin: "物事の境目・区切りから『終わり・限界』や、人の『程度・身分（分際）』を表します（「きはもなし＝限りがない」）。", art: "balance_mid" },
+      { id: 267, word: "ついで", meaning: "序列・順序、機会・折・場合", core: "序（ついで）＝並んだ順番", origin: "「ついで」と読み、本来は物事が並ぶ『順序・序列』。そこから順が巡ってくる『機会・折・場合』になります。", art: "footprints" },
+      { id: 268, word: "沙汰", meaning: "評議・裁き・処置、命令・指図、評判・うわさ", core: "「さた」＝砂を淘汰して選り分ける", origin: "米や砂金を選り分けるように善悪を決めるのが原義。そこから『評議・裁き・処置』『命令・指図』『評判・うわさ』に広がります。", art: "balance_mid" },
+      { id: 269, word: "とが", meaning: "欠点・短所、過失・罪", core: "咎（とが）＝責められるべき落ち度", origin: "人の性格や振る舞いの『欠点・短所』や、法律・道徳に反する『過失・罪』を指す名詞です。", art: "dodge_season" },
+      { id: 270, word: "け", meaning: "ゆえ・ため・せい", core: "故（け）＝原因・理由", origin: "「ゆゑ」が縮まったような形で、「〜のけに＝〜のせいで・〜のために」と原因・理由を表します。", art: "puzzle_fit" },
+      { id: 271, word: "よし", meaning: "趣・風情・いきさつ、由緒・由来・理由、手段・方法・手立て、こと・旨", core: "由（よし）＝手がかり・わけ・風情", origin: "「由（よし）」は「理由・由来」「方法・手段」「趣・風情」「〜という旨」など、文脈に応じて訳し分ける超頻出名詞です。", art: "wise_scroll" },
+      { id: 272, word: "やう", meaning: "様子・ありさま・姿、理由・わけ・事情、方法・手段・やり方、〜ことには", core: "様（やう）＝ありさま・仕方", origin: "「様（さま）」の音読み。見た目や状況の『様子・ありさま』、物事の『理由・わけ』、『方法・やり方』などを表します。", art: "mirror_seen" },
+      { id: 273, word: "ちぎり", meaning: "約束・契約、前世からの約束・因縁・宿縁", core: "契（ちぎ）り＝固く交わした約束", origin: "男女が愛を誓う『約束』のほか、仏教思想と結びついて『前世からの因縁・宿縁』という深い意味で頻出です。", art: "matchmake" },
+      { id: 274, word: "ほだし", meaning: "束縛するもの・障害となるもの", core: "絆（ほだ）し＝馬の足をつなぐ綱", origin: "馬が逃げないように足につける綱が語源。出家などを思いとどまらせる（愛する妻子などの）『束縛するもの・障害』です。", art: "lean_pillar" },
+      { id: 275, word: "あやめ", meaning: "（物の）模様・形・区別、（ものごとの）道理・筋道・分別", core: "文目（あやめ）＝織物の模様・筋目", origin: "植物の菖蒲ではなく漢字は「文目」。布の織り目・模様から、物事の『区別』『道理・筋道』を意味します（「あやめも分かぬ＝区別もつかない」）。", art: "neat_gem" },
+      { id: 276, word: "うつつ", meaning: "現実、正気", core: "現（うつつ）＝「夢」の反対の現実", origin: "現代の「夢うつつ」とは逆で、古文では夢ではない『現実』、またしっかりした『正気』を表します。", art: "wake_spark" },
+      { id: 277, word: "あるじ", meaning: "主人・主君、饗応・もてなし・接待", core: "主（あるじ）＝一家の主／主のもてなし", origin: "屋敷の『主人・主君』そのものを指すほか、主人が客を招いて行う『饗応・ごちそう・もてなし』も「あるじ」と言います。", art: "prepare_tray" },
+      { id: 278, word: "ふるさと", meaning: "なじみの土地・生まれ故郷、わが家・自宅、旧都", core: "古里（ふるさと）＝昔なじみの土地・都", origin: "『生まれ故郷』や『わが家』のほか、平安時代の人にとっては奈良（平城京）などの『旧都（昔の都）』を指すことが多いです。", art: "sit_tatami" },
+      { id: 279, word: "さて", meaning: "そういう状態で・そのまま・そうして、それ以外・そのほか", core: "「さ（そう）＋て」＝その状態で", origin: "指示語「さ（そう）」＋「て」。『そういう状態で・そのまま』という文脈や、そこから続く『そうして』『そのほか』を表します。", art: "footprints" },
+      { id: 280, word: "さながら", meaning: "そのまま・もとのまま、すべて・ことごとく・全部", core: "「さ（そう）＋ながら」＝そっくりそのまま", origin: "何一つ変えずに『そのまま・もとのまま』、また一つも残さず『すべて・ことごとく』という意味の副詞です。", art: "mirror_seen" },
+      { id: 281, word: "いま", meaning: "まもなく・すぐに、さらに・もう", core: "今（いま）＝もうすぐ／さらに", origin: "現在の「いま」だけでなく、「今少し＝『もう』少し」「今来む＝『まもなく・すぐに』来よう」のように使われます。", art: "hourglass_path" },
+      { id: 282, word: "せめて", meaning: "無理に・強いて、痛切に・切実に・ひどく", core: "迫（せ）めて＝ぎゅっと押し迫って", origin: "現代の「最低限これだけは」ではなく、動詞「迫む」に由来する『無理に・強いて』『痛切に・ひどく』という意味です。", art: "endure_flame" },
+      { id: 283, word: "むべ・うべ", meaning: "なるほど・いかにも", core: "宜（むべ）＝道理にかなって納得", origin: "「むべ山風を嵐といふらむ」で有名。理屈にかなっていて『なるほど・いかにも』と納得する副詞です。", art: "ribbon_medal" },
+      { id: 284, word: "かつ", meaning: "一方では、すぐに・たちまち", core: "且（か）つ＝同時に・そばからすぐに", origin: "2つの事柄が同時並行する『一方では〜また一方では』や、それと間を置かず『すぐに・たちまち』を表します。", art: "balance_mid" },
+      { id: 285, word: "ひねもす", meaning: "一日中・朝から晩まで", core: "終日（ひねもす）＝「よもすがら（一晩中）」の対", origin: "夜を表す「よもすがら（一晩中）」とペアで覚える昼の語。朝から日が暮れるまで『一日中』という意味です。", art: "healing_sun" },
+      { id: 286, word: "かまへて", meaning: "決して・絶対に（〜ない・〜するな）、きっと・必ず・なんとかして", core: "構（かま）へて＝身構えて・心を決めて", origin: "心構えをして臨む様子から、打消・禁止を伴えば『決して・絶対に（〜するな）』、肯定なら『きっと・なんとかして』です。", art: "endure_flame" },
+      { id: 287, word: "あへて", meaning: "まったく・少しも・決して（〜ない）", core: "敢（あ）へて＋打消＝絶対に〜ない", origin: "下に打消を伴い、「押し切って〜することはしない」→『まったく・少しも・決して（〜ない）』という強い否定になります。", art: "hide_screen" },
+      { id: 288, word: "かけて", meaning: "まったく・少しも・決して（〜ない）", core: "「かけても〜打消」＝心にかけてすら〜ない", origin: "「少しも思いにかけることすらない」から、打消を伴って『まったく・少しも・決して（〜ない）』を表します。", art: "hide_screen" },
+      { id: 289, word: "さだめて", meaning: "きっと・必ず（〜だろう）", core: "定めて＝間違いなくそう決まっている", origin: "「定む」に由来し、推量の助動詞「む・らむ・べし」などを伴って『きっと・必ず（〜だろう）』と確信を持って推量します。", art: "ribbon_medal" },
+      { id: 290, word: "のたまふ", meaning: "おっしゃる", core: "「言ふ」の尊敬語（宣り＋給ふ）", origin: "「宣（の）る（宣言する）」＋尊敬の「給ふ」。目上の人が『おっしゃる』を表す最も基本的な尊敬語です。", art: "noble_crown" },
+      { id: 291, word: "仰す", meaning: "おっしゃる、命令する・御命じになる・命令なさる", core: "「言ふ」「命ず」の尊敬語（仰せ）", origin: "「おほす」と読みます。主君や貴人が部下に『おっしゃる』『御命じになる』を表す尊敬語です（名詞「仰せ」）。", art: "noble_crown" },
+      { id: 292, word: "聞こゆ", meaning: "申し上げる、〜申し上げる", core: "「言ふ」の謙譲語（相手のお耳に入れる）", origin: "動詞「聞こゆ（お耳に入れる）」の謙譲語用法。目上の人に対して『申し上げる』、補助動詞で『〜申し上げる』となります。", art: "sound_waves" },
+      { id: 293, word: "申す", meaning: "申し上げる、〜申し上げる・〜してさしあげる", core: "「言ふ」の謙譲語／補助動詞", origin: "「聞こゆ」と並ぶ「言ふ」の謙譲語。目上の人に『申し上げる』、動詞の後ろについて『〜申し上げる・〜してさしあげる』です。", art: "reply_bubble" },
+      { id: 294, word: "奏す", meaning: "（帝に）申し上げる、演奏する・奏でる", core: "「帝・上皇」限定の謙譲語", origin: "帝や上皇・法皇など最高位の人に『申し上げる』ときだけ使う特別な謙譲語です。音楽の『演奏する』の意味もあります。", art: "noble_crown" },
+      { id: 295, word: "啓す", meaning: "（中宮・東宮に）申し上げる・言上する", core: "「中宮・東宮」限定の謙譲語", origin: "「けいす」と読みます。帝には「奏す」、皇后（中宮）や皇太子（東宮）に『申し上げる』ときはこの「啓す」を使います。", art: "noble_crown" },
+      { id: 296, word: "承る", meaning: "お受けする・お聞きする、拝見する", core: "「聞く」「受く」の謙譲語", origin: "「うけたまはる」と読みます。貴人のお言葉や命令を謹んで『お聞きする・お受けする』を表す謙譲語です。", art: "sit_tatami" },
+      { id: 297, word: "給ふ", meaning: "お与えになる・下さる、〜なさる、〜ております", core: "四段（尊敬）／下二段（謙譲）の最重要語", origin: "四段活用なら尊敬『お与えになる・〜なさる』、下二段活用（給へ・給ふる）なら謙譲『〜ております（見る・聞く・思ふに付く）』です。", art: "kimono_gift" },
+      { id: 298, word: "たまはす", meaning: "お与えになる・下さる", core: "「給ふ」＋尊敬「す」＝最高敬語レベル", origin: "「給ふ」よりも敬意がさらに高い『お与えになる・下さる』（与ふの尊敬語）。漢字で「賜はす」とも書きます。", art: "kimono_gift" },
+      { id: 299, word: "たまはる", meaning: "いただく・頂戴する、お与えになる・下さる", core: "「給ふ」の謙譲語（賜る）", origin: "目上の人から褒美や品物を『いただく・頂戴する』という謙譲語が基本です（まれに「お与えになる」の意）。", art: "kimono_gift" },
+      { id: 300, word: "召す", meaning: "お呼びになる、お取り寄せになる、お召しになる、お乗りになる、召し上がる", core: "「呼ぶ・着る・乗る・食ふ」の万能尊敬語", origin: "「自分の手元に引き寄せる」のが原義。人を『お呼びになる』、服を『お召しになる』、車を『お乗りになる』、食事を『召し上がる』。", art: "noble_crown" },
+      { id: 301, word: "思す・思し召す", meaning: "お思いになる", core: "「思ふ」の尊敬語（おぼす・おぼしめす）", origin: "「思ほす」が縮まった「思す（おぼす）」と、さらに「召す」が付いて敬意を高めた「思し召す」。どちらも『お思いになる』です。", art: "thought_cloud" },
+      { id: 302, word: "おほとのごもる", meaning: "おやすみになる", core: "大殿（おほとの）＋籠（ごも）る＝寝るの尊敬語", origin: "「大きな御殿の奥にお籠もりになる」が語源。高貴な人が『おやすみになる（寝る・寝ぬの尊敬語）』を表します。", art: "moon_gaze" },
+      { id: 303, word: "さぶらふ・さうらふ", meaning: "お仕え申し上げる、あります・います・おります、〜です・〜でございます・〜しています", core: "「仕ふ」の謙譲語／「あり」の丁寧語", origin: "「貴人のそばに控える（侍ふ）」が原義。本動詞なら『お仕え申し上げる（謙譲）』『おります（丁寧）』、補助動詞なら『〜ございます』。", art: "sit_tatami" },
+      { id: 304, word: "はべり", meaning: "お仕え申し上げる・伺候する、あります・います・おります、〜です・〜ございます", core: "「さぶらふ」と並ぶ丁寧・謙譲語", origin: "平安時代の会話文で最もよく使われる丁寧語『あります・おります・〜ございます』、および謙譲語『お仕え申し上げる』です。", art: "sit_tatami" },
+      { id: 305, word: "奉る", meaning: "差し上げる・献上する、〜申し上げる、お召しになる、召し上がる・お飲みになる、お乗りになる", core: "「与ふ」の謙譲語／「着・食・乗」の尊敬語", origin: "「たてまつる」は謙譲語『差し上げる／〜申し上げる』が基本ですが、乗り物・着物・食事の文脈では尊敬語『お乗り・お召し・召し上がる』に化けます！", art: "kimono_gift" },
+      { id: 306, word: "参らす", meaning: "差し上げる・献上する、〜申し上げる・〜を差し上げる", core: "「与ふ」の謙譲語／謙譲の補助動詞", origin: "「まゐらす」と読みます。目上の人に物を『差し上げる』、動詞の後ろについて『〜申し上げる・〜して差し上げる』と訳します。", art: "kimono_gift" },
+      { id: 307, word: "御覧ず", meaning: "ご覧になる", core: "「見る」の尊敬語（ごらんず）", origin: "「ごらん（名詞）＋す（サ変）」が濁音化した語。高貴な人が『ご覧になる』を表すわかりやすい尊敬語です。", art: "eye_care" },
+      { id: 308, word: "まかる", meaning: "退出する・赴く・下る、出かけます・参ります", core: "「出づ」「行く」の謙譲語（都・貴人のもとから離れる）", origin: "貴人の御前や都から低い方へ下がるのが「まかる（＝退出する・下る）」。逆に貴人のもとへ行くのが「まゐる」です。", art: "footprints" },
+      { id: 309, word: "つかはす", meaning: "おやりになる・派遣なさる、行かせる・やる", core: "「遣る」の尊敬語（遣はす）", origin: "貴人が使いの者や手紙などを『おやりになる・派遣なさる』という尊敬語です（現代の「遣わす」と同じ）。", art: "send_letter" },
+      { id: 310, word: "つかまつる", meaning: "お仕え申し上げる、し申し上げる・して差し上げる", core: "「仕へまつる」の転＝「仕ふ・す」の謙譲語", origin: "貴人や朝廷に『お仕え申し上げる』、または「す（する）」の謙譲語として『し申し上げる・して差し上げる』と訳します。", art: "sit_tatami" },
+      { id: 311, word: "聞こし召す", meaning: "お聞きになる、召し上がる・お飲みになる", core: "「聞く」「食ふ」の尊敬語（きこしめす）", origin: "「聞く」の尊敬語『お聞きになる』が基本ですが、食事や酒の文脈では『召し上がる・お飲みになる』という意味になります。", art: "sound_waves" },
+      { id: 312, word: "しろしめす", meaning: "知っていらっしゃる、お治めになる", core: "「知る」の尊敬語（知ろし召す）", origin: "「知る」の尊敬語『知っていらっしゃる・ご存じだ』。さらに国や領土を知り尽くして支配することから『お治めになる』になります。", art: "noble_crown" },
+      { id: 313, word: "おはす", meaning: "いらっしゃる・おありになる、〜いらっしゃる", core: "「あり・行く・来」の尊敬語", origin: "存在・移動を表す万能尊敬語。『いらっしゃる・おありになる』、動詞の下について尊敬の補助動詞『〜いらっしゃる』になります。", art: "noble_crown" },
+      { id: 314, word: "いますがり", meaning: "いらっしゃる・お出でになる、〜いらっしゃる", core: "「あり・行く・来」の尊敬語（いますがり）", origin: "「おはす」と同じく「あり・行く・来」の尊敬語。『いらっしゃる・お出でになる』と訳します（「いまそかり」とも）。", art: "noble_crown" },
+      { id: 315, word: "まうづ", meaning: "参上する、差し上げる、召し上がる", core: "「まゐ出（づ）」の音変化＝「行く・来」の謙譲語", origin: "神社・仏閣や高貴な人のもとへ『参上する・参詣する』という謙譲語が中心です（まれに「差し上げる」「召し上がる」も）。", art: "prayer_beads" }
+    ];;
+
+    const PHRASAL_WORDS = [
+      { id: 1, word: "take over", meaning: "引き継ぐ、乗っ取る", core: "take（取る）＋over（覆う・越えて）", origin: "前の人から役目や会社をすっぽり覆うように受け取るイメージ。例: She will take over the project.", art: "accompany" },
+      { id: 2, word: "take off", meaning: "離陸する、脱ぐ、急成長する", core: "take（取る）＋off（分離・離れる）", origin: "地面や体からパッと離れるイメージ。飛行機なら離陸、服なら脱ぐ、事業なら急成長。例: The plane took off on time.", art: "send_letter" },
+      { id: 3, word: "take up", meaning: "（趣味・仕事などを）始める、場所・時間を取る", core: "take（取る）＋up（持ち上げる）", origin: "新しいことをひょいと手に取り上げるイメージ。そこから空間・時間を占める意味にも。例: He took up painting.", art: "young_bamboo" },
+      { id: 4, word: "take after", meaning: "（親などに）似ている", core: "take（取る）＋after（〜の後に続いて）", origin: "親の性質や顔立ちを後からそのまま受け継いで取るイメージ。例: She takes after her mother.", art: "mirror_seen" },
+      { id: 5, word: "take in", meaning: "理解する、だます、泊める・取り込む", core: "take（取る）＋in（中へ）", origin: "頭の中に取り込めば『理解する』、人の中に取り込めば『泊める』、受動態で『だまされる』。例: I couldn't take it all in.", art: "thought_cloud" },
+      { id: 6, word: "take on", meaning: "（仕事・責任を）引き受ける、雇う、帯びる", core: "take（取る）＋on（自分の上に載せる）", origin: "仕事や責任を自分の肩の上に載せて引き受けるイメージ。例: Don't take on too much work.", art: "lean_pillar" },
+      { id: 7, word: "take down", meaning: "書き留める、取り壊す・下ろす", core: "take（取る）＋down（下へ落とす）", origin: "聞いた言葉を紙の上に書き落とす『書き留める』、高いものを取り外す『下ろす』。例: Please take down his number.", art: "wise_scroll" },
+      { id: 8, word: "take out", meaning: "取り出す、連れ出す、抜く", core: "take（取る）＋out（外へ）", origin: "中にあるものを外へ出すのが核。食事に連れ出す・ゴミを出す・歯を抜くなど幅広く使います。例: Take out your notebook.", art: "send_letter" },
+      { id: 9, word: "take part in", meaning: "〜に参加する", core: "part（役割）＋in（中に入って）取る", origin: "ある活動の中に入って自分の役割（part）を受け持つイメージ（＝participate in）。例: Many students took part in the event.", art: "accompany" },
+      { id: 10, word: "take advantage of", meaning: "〜を利用する、つけ込む", core: "advantage（利点）を自分のものにする", origin: "良い機会を『活用する』にも、相手の弱みに『つけ込む』にも使えます。例: Take advantage of this chance.", art: "ribbon_medal" },
+      { id: 11, word: "get over", meaning: "（困難・病気・悲しみを）乗り越える、回復する", core: "get（到達）＋over（壁を越えて向こう側へ）", origin: "つらい出来事や病気という壁を乗り越えて向こう側へ行くイメージ。例: It took months to get over the shock.", art: "bridge_span" },
+      { id: 12, word: "get along with", meaning: "〜と仲良くやっていく、うまく進める", core: "along（同じ方向に沿って）進む", origin: "相手と肩を並べて同じ方向へスムーズに進んでいくイメージ。例: She gets along well with everyone.", art: "matchmake" },
+      { id: 13, word: "get rid of", meaning: "〜を取り除く、処分する", core: "rid（解放された状態）になる", origin: "不要なものや悪い癖から解放されてスッキリするイメージ。例: I want to get rid of this old sofa.", art: "dodge_season" },
+      { id: 14, word: "get across", meaning: "（考え・意図を）伝える、理解させる", core: "across（川や隔たりを横切って向こうへ）", origin: "自分の頭の中のメッセージを相手の心まで橋渡しして届けるイメージ。例: He got his message across clearly.", art: "bridge_span" },
+      { id: 15, word: "get through", meaning: "（試験・困難を）切り抜ける、電話がつながる、終える", core: "through（トンネルを突き抜けて通り抜ける）", origin: "障害や大量の作業を最後まで通り抜けるイメージ。電話回線が向こうへ通じるのも同じ。例: I finally got through the exam.", art: "lantern_clear" },
+      { id: 16, word: "get by", meaning: "なんとかやっていく、切り抜ける", core: "by（すぐそばをギリギリ通り抜ける）", origin: "余裕はないけれど、なんとかギリギリ生活や試験をやり過ごすイメージ。例: We can get by on this budget.", art: "balance_mid" },
+      { id: 17, word: "get away with", meaning: "（悪事をして）罰を受けずに済む、逃げおおせる", core: "away（遠くへ逃げる）＋with（悪事を抱えたまま）", origin: "悪いことをしたまま捕まらずにサッと逃げ切ってしまうイメージ。例: He got away with cheating.", art: "dodge_season" },
+      { id: 18, word: "get down to", meaning: "（仕事・勉強に）本腰を入れて取りかかる", core: "down（腰を下ろす）＋to（対象へ）", origin: "浮ついていた状態から腰を据えて、目の前の課題に真剣に向かうイメージ。例: Let's get down to business.", art: "sit_tatami" },
+      { id: 19, word: "get used to", meaning: "〜に慣れる", core: "used（慣れた状態）へ変化する", origin: "be used to（慣れている）の動作版。後ろには名詞または動名詞（-ing）が来ます。例: You'll soon get used to living here.", art: "habit_loop" },
+      { id: 20, word: "get out of", meaning: "〜から抜け出す、〜をうまく逃れる", core: "out of（箱や義務の中から外へ出る）", origin: "乗り物から降りるほか、面倒な義務や習慣から抜け出す意味で頻出。例: He tried to get out of the meeting.", art: "dodge_season" },
+      { id: 21, word: "put off", meaning: "〜を延期する、先延ばしにする、うんざりさせる", core: "put（置く）＋off（離して先へ）", origin: "予定を今の位置からポンと先の日に離して置くイメージ（＝postpone）。例: Never put off till tomorrow.", art: "hourglass_path" },
+      { id: 22, word: "put up with", meaning: "〜を我慢する、耐える", core: "up（持ち上げたまま）＋with（一緒に抱える）", origin: "重荷をぐっと持ち上げて相手や騒音を抱え込み続けるイメージ（＝tolerate）。例: I can't put up with the noise.", art: "endure_flame" },
+      { id: 23, word: "put out", meaning: "（火・明かりを）消す、発表する・出版する", core: "put（置く）＋out（外へ追い出す）", origin: "火や電気の勢いを外へ追い出して『消す』、情報を世の中へ『発表する』。例: Firefighters put out the fire.", art: "lantern_clear" },
+      { id: 24, word: "put on", meaning: "（服を）着る、体重が増える、（劇を）上演する", core: "put（置く）＋on（表面に接触させる）", origin: "服や靴、脂肪を自分の体の上に載せるイメージ。take off の反対語。例: Put on your coat.", art: "kimono_gift" },
+      { id: 25, word: "put down", meaning: "書き留める、けなす、鎮圧する", core: "put（置く）＋down（下に押さえつける）", origin: "紙の上に置けば『書き留める』、相手を下に押し込めば『けなす・鎮圧する』。例: Don't put yourself down.", art: "wise_scroll" },
+      { id: 26, word: "put aside", meaning: "〜を脇に置く、貯蓄する、取っておく", core: "put（置く）＋aside（脇によけて）", origin: "一時的に問題を脇に置いたり、将来のためにお金をよけて『貯蓄する』イメージ。例: Put aside some money each month.", art: "prepare_tray" },
+      { id: 27, word: "put forward", meaning: "（提案・計画を）提出する、唱える", core: "put（置く）＋forward（前方へ差し出す）", origin: "自分の考えや案をみんなの目の前へぐっと差し出すイメージ（＝propose）。例: She put forward a great idea.", art: "reply_bubble" },
+      { id: 28, word: "put up", meaning: "掲げる、泊める、建てる", core: "put（置く）＋up（上へ持ち上げる）", origin: "ポスターを上に貼る、建物を上に建てる、客を屋根の下に『泊める』。例: We can put you up for the night.", art: "sit_tatami" },
+      { id: 29, word: "put across", meaning: "（考えを）うまく伝える、理解させる", core: "put（置く）＋across（向こう側へ渡す）", origin: "get across と同様、相手に自分の意図をしっかり橋渡しするイメージ。例: She put her point across well.", art: "bridge_span" },
+      { id: 30, word: "put together", meaning: "組み立てる、まとめる", core: "put（置く）＋together（一緒に集める）", origin: "バラバラの部品や資料を一つに組み合わせて形にするイメージ。例: It took an hour to put the desk together.", art: "puzzle_fit" },
+      { id: 31, word: "turn down", meaning: "（申し出・依頼を）断る、音量を下げる", core: "turn（回す・向ける）＋down（下向きに）", origin: "つまみを下に回して音を小さくする、また申し出を下に向けて却下する（＝refuse）。例: He turned down the offer.", art: "dodge_season" },
+      { id: 32, word: "turn out", meaning: "〜だと判明する、結果的に〜になる、生産する", core: "turn（ひっくり返す）＋out（外に現れる）", origin: "裏返して中身が外に現れるイメージから『結局〜だとわかる』。例: The rumor turned out to be true.", art: "lantern_clear" },
+      { id: 33, word: "turn up", meaning: "現れる、見つかる、音量を上げる", core: "turn（向ける）＋up（視界の上に浮かび上がる）", origin: "待っていた人や失くした物がひょっこり視界に『現れる』（＝appear）。例: My lost keys turned up.", art: "wake_spark" },
+      { id: 34, word: "turn into", meaning: "〜に変わる、〜に変える", core: "turn（向きを変える）＋into（別の状態の中へ）", origin: "性質や形がガラッと別のものへ変化するイメージ。例: Water turns into ice at 0°C.", art: "glow_blossom" },
+      { id: 35, word: "turn to", meaning: "（助けを求めて）〜を頼る、〜に目を向ける", core: "turn（体をくるっと向ける）＋to（〜の方へ）", origin: "困ったときに誰かの方へ振り向いて助けを求めるイメージ。例: She turned to her friend for advice.", art: "lean_pillar" },
+      { id: 36, word: "turn in", meaning: "提出する、就寝する", core: "turn（渡す・向かう）＋in（窓口や布団の中へ）", origin: "宿題を先生の元へ差し出して『提出する』（＝hand in）、布団に入って『寝る』。例: Turn in your essay by Friday.", art: "send_letter" },
+      { id: 37, word: "turn over", meaning: "ひっくり返す、引き渡す、よく考える", core: "turn（回す）＋over（ぐるっと180度反転）", origin: "ページや物を裏返すのが核。頭の中で何度もひっくり返せば『熟考する』。例: Please turn over the page.", art: "habit_loop" },
+      { id: 38, word: "turn away", meaning: "追い返す、顔をそむける", core: "turn（向ける）＋away（あちらへ離す）", origin: "来た人を入れずに追い返したり、見たくないものから視線を外すイメージ。例: They had to turn away many fans.", art: "hide_screen" },
+      { id: 39, word: "turn off", meaning: "（電源・水道を）消す・止める、興ざめさせる", core: "turn（回す）＋off（スイッチを切る・分離）", origin: "スイッチを回して回路を切るイメージ。人の興味をオフにすれば『興ざめさせる』。例: Turn off the lights when you leave.", art: "moon_gaze" },
+      { id: 40, word: "turn on", meaning: "（電源を）つける、急に攻撃する", core: "turn（回す）＋on（接触させる・向かう）", origin: "回路を接触させて『電源をつける』。牙を向いて『急に攻撃する』の意味も入試で注意。例: Turn on the radio.", art: "wake_spark" },
+      { id: 41, word: "make up", meaning: "構成する、でっち上げる、仲直りする、化粧する", core: "make（作る）＋up（欠けた所を完全に満たす）", origin: "要素を集めて全体を作る『構成する』、話をゼロから作る『でっち上げる』、ヒビを埋めて『仲直りする』。例: They kissed and made up.", art: "puzzle_fit" },
+      { id: 42, word: "make up for", meaning: "（損失・遅れを）埋め合わせる、補う", core: "make up（穴を埋める）＋for（〜のために）", origin: "足りない分や失敗した分を別の何かで補ってチャラにするイメージ（＝compensate for）。例: I'll make up for the lost time.", art: "balance_mid" },
+      { id: 43, word: "make out", meaning: "（かすかなものを）理解する、判読する、見分ける", core: "make（形にする）＋out（霧の中から外へ浮かび上がらせる）", origin: "はっきり見えない文字や遠い姿、意味を苦労して『見分ける・理解する』。例: I couldn't make out his handwriting.", art: "eye_care" },
+      { id: 44, word: "make sense", meaning: "意味をなす、筋が通る", core: "sense（道理・意味）を生み出す", origin: "話や行動が理にかなっていて『なるほど筋が通る』と納得できる状態。例: Your explanation makes complete sense.", art: "ribbon_medal" },
+      { id: 45, word: "make for", meaning: "〜へ向かう、〜に役立つ・寄与する", core: "make（動きを作る）＋for（目的地へ向かって）", origin: "出口や目的地へ一直線に『向かう』、あるいは良い結果に『寄与する』。例: Let's make for the exit.", art: "heart_compass" },
+      { id: 46, word: "give up", meaning: "あきらめる、やめる", core: "give（手放す）＋up（完全に・降参して両手を上げる）", origin: "握っていた希望や習慣を完全に手放すイメージ。後ろは動名詞（-ing）。例: Never give up trying.", art: "droop_rain" },
+      { id: 47, word: "give in", meaning: "屈服する、降参する、提出する", core: "give（渡す）＋in（相手の要求の中へ折れる）", origin: "抵抗をやめて相手の要求に折れて『屈服する・譲歩する』（＝yield / surrender）。例: He finally gave in to their demands.", art: "sit_tatami" },
+      { id: 48, word: "give off", meaning: "（光・熱・匂い・ガスを）発する、放つ", core: "give（出す）＋off（表面から外へ分離して飛ぶ）", origin: "物質から香りや熱、煙などがふわっと外へ放出されるイメージ（＝emit）。例: The flowers give off a sweet scent.", art: "glow_blossom" },
+      { id: 49, word: "give away", meaning: "ただであげる、秘密を漏らす", core: "give（渡す）＋away（手元から遠くへ手放す）", origin: "見返りなしで人に譲れば『ただであげる』、隠していた秘密をうっかり渡せば『漏らす』。例: Don't give away the ending!", art: "kimono_gift" },
+      { id: 50, word: "give out", meaning: "配る、尽きる、発する", core: "give（渡す）＋out（外へ出し切る）", origin: "プリントを全員へ『配る』（＝distribute）、体力や食料を出し切って『尽きる』（＝run out）。例: Our supplies gave out.", art: "prepare_tray" },
+      { id: 51, word: "break down", meaning: "故障する、泣き崩れる、分解する、交渉が決裂する", core: "break（壊す）＋down（機能停止して崩れ落ちる）", origin: "機械が止まれば『故障する』、心が折れれば『泣き崩れる』、項目を細かく分ければ『分解する』。例: My car broke down on the highway.", art: "tired_sweat" },
+      { id: 52, word: "break out", meaning: "（戦争・火事・病気が）勃発する、脱走する", core: "break（破る）＋out（抑えを破って外へ噴き出す）", origin: "溜まっていたものが殻を破って急に外へ噴き出すイメージ（受動態にしない自動詞！）。例: A fire broke out last night.", art: "wake_spark" },
+      { id: 53, word: "break into", meaning: "侵入する、急に〜し始める", core: "break（壊す）＋into（中へ押し入る）", origin: "鍵や壁を壊して『侵入する』、急に笑い出す・走り出す（break into tears/laughter）。例: Someone broke into the office.", art: "fence_peek" },
+      { id: 54, word: "break up", meaning: "別れる、解散する、粉々になる", core: "break（壊す）＋up（バラバラに完全に）", origin: "結びついていたカップルや集まりがバラバラに分かれるイメージ。例: The band broke up in 2020.", art: "left_behind" },
+      { id: 55, word: "break through", meaning: "突破する、打開する", core: "break（破る）＋through（壁を突き抜ける）", origin: "厚い壁や停滞状況を突き破って先へ進むイメージ（名詞 breakthrough）。例: Scientists broke through the barrier.", art: "radiant_awe" },
+      { id: 56, word: "bring about", meaning: "（結果・変化を）引き起こす、もたらす", core: "bring（運ぶ）＋about（身の回りに実現させる）", origin: "ある原因が大きな変化や結果を『もたらす・引き起こす』（＝cause）。入試超頻出！例: The policy brought about major changes.", art: "sparkle_smile" },
+      { id: 57, word: "bring up", meaning: "（子どもを）育てる、（話題を）持ち出す", core: "bring（運ぶ）＋up（大きく上へ引き上げる）", origin: "子どもを大人へ引き上げれば『育てる』（＝raise）、話題をテーブルに上げれば『持ち出す』。例: She was brought up in Kyoto.", art: "care_hands" },
+      { id: 58, word: "bring out", meaning: "引き出す、出版・発売する、際立たせる", core: "bring（運ぶ）＋out（中から外へ見せる）", origin: "隠れていた才能や味を外へ引き出したり、新製品を世に出すイメージ。例: This spice brings out the flavor.", art: "rare_gem" },
+      { id: 59, word: "bring back", meaning: "思い出させる、持ち帰る、復活させる", core: "bring（運ぶ）＋back（元の場所・記憶へ戻す）", origin: "昔の記憶を心の中に呼び戻す『思い出させる』が読解でよく出ます。例: This song brings back old memories.", art: "thought_cloud" },
+      { id: 60, word: "bring down", meaning: "引き下げる、倒す", core: "bring（運ぶ）＋down（下へ落とす）", origin: "価格や熱を『引き下げる』、政権などを『倒す』イメージ。例: We must bring down costs.", art: "balance_mid" },
+      { id: 61, word: "look forward to", meaning: "〜を楽しみに待つ", core: "look（見る）＋forward（前方の未来を）＋to", origin: "未来の嬉しい予定をワクワクして見つめるイメージ。to は前置詞なので後ろは名詞・-ing！例: I look forward to seeing you.", art: "healing_sun" },
+      { id: 62, word: "look up to", meaning: "〜を尊敬する", core: "look up（見上げる）＋to（〜を）", origin: "相手を高い存在として見上げるイメージ（＝respect）。反対は look down on。例: I've always looked up to my grandfather.", art: "noble_crown" },
+      { id: 63, word: "look down on", meaning: "〜を見下す、軽蔑する", core: "look down（見下ろす）＋on（〜の上に）", origin: "高い位置から相手を下に見て軽んじるイメージ（＝despise）。例: Never look down on others.", art: "stare_eye" },
+      { id: 64, word: "look after", meaning: "〜の世話をする、面倒を見る", core: "look（目をつける）＋after（後ろから見守る）", origin: "子どもやペットの後ろから目を離さず見守るイメージ（＝take care of）。例: Could you look after my dog?", art: "eye_care" },
+      { id: 65, word: "look into", meaning: "〜を調査する、詳しく調べる", core: "look（見る）＋into（奥の中まで覗き込む）", origin: "問題や事件の内部までじっくり覗き込んで『調査する』（＝investigate）。例: Police are looking into the cause.", art: "fence_peek" },
+      { id: 66, word: "look up", meaning: "（辞書・ネットで）調べる、好転する", core: "look（探す）＋up（見つけ上げる）", origin: "辞書や検索で情報を探し出す『調べる』。景気や状況が上向けば『好転する』。例: Look up the word in a dictionary.", art: "wise_scroll" },
+      { id: 67, word: "look out", meaning: "気をつける、注意する", core: "look（見る）＋out（外・周囲をしっかり見張る）", origin: "危険が来ないか外を見張るイメージ（＝watch out）。Look out for cars!（車に気をつけて）。", art: "wake_spark" },
+      { id: 68, word: "look over", meaning: "ざっと目を通す、点検する", core: "look（見る）＋over（全体を上から見渡す）", origin: "書類や答案の全体像を上からざっと見渡してチェックするイメージ。例: Please look over this report.", art: "eye_care" },
+      { id: 69, word: "look back on", meaning: "（過去を）振り返る、回想する", core: "look back（後ろを見る）＋on（過去の出来事を）", origin: "歩んできた道を振り返ってしみじみ思い出すイメージ。例: Looking back on my school days...", art: "moon_gaze" },
+      { id: 70, word: "look through", meaning: "〜に目を通す、見抜く", core: "look（見る）＋through（最初から最後まで通り抜ける）", origin: "本や資料を最初から最後までざっとめくって『目を通す』。例: I looked through the magazine.", art: "wise_scroll" },
+      { id: 71, word: "come across", meaning: "〜に偶然出会う、〜を偶然見つける、印象を与える", core: "come（来る）＋across（道がバッタリ交差する）", origin: "歩いていて道が十字に交差するように『偶然出会う・見つける』（＝run into）。例: I came across an old photo.", art: "footprints" },
+      { id: 72, word: "come up with", meaning: "（考え・計画・解決策を）思いつく、提案する", core: "come up（アイデアが浮かび上がる）＋with（それを持って）", origin: "頭の中からピコーンと新しい案を持って上がってくるイメージ。入試超頻出！例: She came up with a brilliant plan.", art: "lantern_clear" },
+      { id: 73, word: "come about", meaning: "起こる、生じる", core: "come（やって来る）＋about（身近に）", origin: "出来事や変化が自然に『起こる・生じる』（＝happen / occur）。bring about の自動詞ペア！例: How did this accident come about?", art: "sparkle_smile" },
+      { id: 74, word: "come out", meaning: "出版される、明らかになる、結果が出る、咲く", core: "come（来る）＋out（表に出てくる）", origin: "隠れていたものや新作が世の中の表に出てくるイメージ。例: Her new novel comes out next month.", art: "bloom_crown" },
+      { id: 75, word: "come to", meaning: "（合計が）〜になる、正気に戻る、〜するようになる", core: "come（到達する）＋to（ある地点・状態へ）", origin: "結果としてある金額や結論、意識に到達するイメージ。例: The bill came to 5,000 yen.", art: "heart_compass" },
+      { id: 76, word: "go through", meaning: "（困難・経験を）経験する、通り抜ける、詳しく調べる", core: "go（進む）＋through（トンネルの中を通り抜ける）", origin: "つらい時期や手続きを最初から最後まで『経験する・くぐり抜ける』（＝experience）。例: He went through a hard time.", art: "hourglass_path" },
+      { id: 77, word: "go on", meaning: "続く、続ける、起こる", core: "go（進む）＋on（途切れずそのまま先へ）", origin: "止まらずに前へ進み続けるイメージ。What's going on?（何が起きているの？）。例: Please go on reading.", art: "habit_loop" },
+      { id: 78, word: "go off", meaning: "（目覚まし・警報が）鳴る、爆発する、食べ物が腐る", core: "go（動く）＋off（一気に作動・元の状態から外れる）", origin: "スイッチが弾けて警報が鳴る・爆弾が炸裂する。鮮度から外れれば『腐る』。例: My alarm went off at six.", art: "loud_crowd" },
+      { id: 79, word: "go over", meaning: "復習する、詳しく点検する、見直す", core: "go（行く）＋over（もう一度上をなぞる）", origin: "学習内容や契約書の上をもう一度丁寧になぞって『復習・点検する』（＝review）。例: Let's go over the main points.", art: "habit_loop" },
+      { id: 80, word: "go without", meaning: "〜なしで済ます", core: "go（生活して進む）＋without（〜を持たずに）", origin: "普段あるはずの食事や睡眠を持たずにやり過ごすイメージ。例: Humans can't go without water for long.", art: "endure_flame" },
+      { id: 81, word: "keep up with", meaning: "〜に遅れずについていく", core: "keep up（同じ高さを保つ）＋with（相手と並んで）", origin: "相手や時代のスピードと同じペースを保って遅れないイメージ。例: It's hard to keep up with the latest news.", art: "footprints" },
+      { id: 82, word: "keep on", meaning: "〜し続ける", core: "keep（保つ）＋on（継続して）", origin: "やめずに動作をそのまま継続するイメージ（後ろは -ing）。例: Keep on practicing every day.", art: "habit_loop" },
+      { id: 83, word: "keep off", meaning: "〜に近づかない、〜を控える", core: "keep（保つ）＋off（離した状態に）", origin: "芝生や特定の食べ物から距離を離したままにするイメージ。例: Keep off the grass.", art: "dodge_season" },
+      { id: 84, word: "set up", meaning: "設立する、設置する、準備する", core: "set（据える）＋up（立ち上げる）", origin: "会社・制度・テントなどをしっかり『立ち上げる・設立する』（＝establish）。例: They set up a new company.", art: "prepare_tray" },
+      { id: 85, word: "set out", meaning: "出発する、〜し始める、並べる", core: "set（足を据える）＋out（外の世界へ）", origin: "旅や目標に向かって外へ一歩踏み出す『出発する・着手する』。例: We set out early in the morning.", art: "heart_compass" },
+      { id: 86, word: "set off", meaning: "出発する、（警報・爆発・反応を）引き起こす", core: "set（動かす）＋off（起点からパッと離れる・作動させる）", origin: "旅へ『出発する』のほか、引き金を引いて警報や連鎖反応を『引き起こす』も頻出。例: The smoke set off the alarm.", art: "wake_spark" },
+      { id: 87, word: "run out of", meaning: "〜を使い果たす、〜を切らす", core: "run out（流れ出て空になる）＋of（〜が）", origin: "時間・お金・ガソリンなどが流れ出て底をつくイメージ。主語は「人」！例: We ran out of milk.", art: "hourglass_path" },
+      { id: 88, word: "run into", meaning: "〜に偶然出会う、〜に衝突する、困難に直面する", core: "run（走る）＋into（バッタリ中へぶつかる）", origin: "街角で知り合いや壁・トラブルにバッタリぶつかるイメージ。例: I ran into my old teacher at the station.", art: "accompany" },
+      { id: 89, word: "run over", meaning: "（車が）ひく、あふれる、ざっと復習する", core: "run（走る）＋over（上を越えて通り過ぎる）", origin: "車が何かの上を通過すれば『ひく』、水が縁を越えれば『あふれる』。例: Be careful not to get run over.", art: "bridge_span" },
+      { id: 90, word: "run after", meaning: "〜を追いかける、追い求める", core: "run（走る）＋after（〜の後ろを）", origin: "逃げた人や夢・名声の後ろを必死に追いかけるイメージ。例: The dog ran after the ball.", art: "footprints" },
+      { id: 91, word: "call off", meaning: "〜を中止する、取り消す", core: "call（声で命じる）＋off（オフにする）", origin: "予定していた試合や会議を「中止！」と宣言して取り消すイメージ（＝cancel）。例: They called off the game due to rain.", art: "hide_screen" },
+      { id: 92, word: "call for", meaning: "〜を必要とする、〜を要求する、迎えに行く", core: "call（呼び求める）＋for（〜を目指して）", origin: "状況が対策や勇気を強く『必要とする・要求する』（＝require）。例: This problem calls for immediate action.", art: "call_love" },
+      { id: 93, word: "carry out", meaning: "（計画・実験・命令を）実行する、遂行する", core: "carry（運ぶ）＋out（外に形が出るまでやり切る）", origin: "机上の計画を最後まで運んで現実のものにする『実行する』（＝conduct / execute）。例: They carried out a survey.", art: "neat_gem" },
+      { id: 94, word: "figure out", meaning: "〜を理解する、解決する、計算して割り出す", core: "figure（頭の中で形にする）＋out（答えを外へ導き出す）", origin: "モヤモヤした謎や問題を考え抜いてスッキリ答えを出すイメージ。例: I finally figured out how it works.", art: "lantern_clear" },
+      { id: 95, word: "point out", meaning: "〜を指摘する", core: "point（指さす）＋out（周囲から目立たせて外へ示す）", origin: "多くの情報の中から大事な点や誤りを指さして示すイメージ（＝indicate）。例: She pointed out a mistake in my essay.", art: "eye_care" },
+      { id: 96, word: "work out", meaning: "うまくいく、解決する、計算する、運動する", core: "work（働く）＋out（結果が出るまでやり抜く）", origin: "物事がよい結果にたどり着く『うまくいく』、答えを『算出する』、体を鍛える『運動する』。例: Everything will work out fine.", art: "healing_sun" },
+      { id: 97, word: "stand out", meaning: "目立つ、際立つ", core: "stand（立つ）＋out（周囲から一歩外へ飛び出す）", origin: "大勢の中でひときわ抜きん出て『目立つ・際立つ』。例: Her bright red dress stood out in the crowd.", art: "radiant_awe" },
+      { id: 98, word: "stand for", meaning: "〜を表す・象徴する、〜を支持する、我慢する", core: "stand（立つ）＋for（〜の代わりに・ために）", origin: "略語などが何かの代わりに立つ＝『〜を表す』（＝represent）。例: What does AI stand for?", art: "ribbon_medal" },
+      { id: 99, word: "cut down on", meaning: "（消費・量・回数）を減らす、切り詰める", core: "cut down（切り倒して低くする）＋on（対象について）", origin: "砂糖や出費などの量をバッサリ切り落として減らすイメージ（＝reduce）。例: I'm trying to cut down on sugar.", art: "balance_mid" },
+      { id: 100, word: "hold back", meaning: "（感情・涙を）抑える、引き止める、ためらう", core: "hold（つかむ）＋back（後ろへ引っ張って止める）", origin: "前に飛び出そうとする涙・怒り・人などを後ろへぐっと押さえ込むイメージ。例: She tried to hold back her tears.", art: "endure_flame" }
+    ];
+
+    const DECK_CONFIGS = {
+      kobun: {
+        key: "kobun",
+        icon: "古",
+        iconBg: "#2c4364",
+        title: "古典単語315",
+        subtitle: "パーフェクト全収録（No.1〜315）",
+        wordLabel: "古文単語",
+        meaningLabel: "現代語訳",
+        isEnglish: false,
+        storageKey: "kobun315_slide_v2",
+        words: WORDS,
+        rangeOptionsHtml: `
+          <option value="all">全範囲 (1〜315)</option>
+          <optgroup label="品詞・分野別">
+            <option value="290-315">敬語（290〜315）</option>
+            <option value="1-38,165-193">動詞（1〜38・165〜193）</option>
+            <option value="39-83,194-228">形容詞（39〜83・194〜228）</option>
+            <option value="84-97,229-241">形容動詞（84〜97・229〜241）</option>
+            <option value="98-128,242-278">名詞・代名詞（98〜128・242〜278）</option>
+            <option value="129-164,279-289">副詞・呼応（129〜164・279〜289）</option>
+          </optgroup>
+          <optgroup label="50語ごと">
+            <option value="1-50">No. 1〜50</option>
+            <option value="51-100">No. 51〜100</option>
+            <option value="101-150">No. 101〜150</option>
+            <option value="151-200">No. 151〜200</option>
+            <option value="201-250">No. 201〜250</option>
+            <option value="251-315">No. 251〜315</option>
+          </optgroup>
+          <optgroup label="PDF Unit別（15語ずつ）">
+            <option value="1-15">Unit 1（1〜15）</option>
+            <option value="16-30">Unit 2（16〜30）</option>
+            <option value="31-45">Unit 3（31〜45）</option>
+            <option value="46-60">Unit 4（46〜60）</option>
+            <option value="61-75">Unit 5（61〜75）</option>
+            <option value="76-90">Unit 6（76〜90）</option>
+            <option value="91-105">Unit 7（91〜105）</option>
+            <option value="106-120">Unit 8（106〜120）</option>
+            <option value="121-135">Unit 9（121〜135）</option>
+            <option value="136-150">Unit 10（136〜150）</option>
+            <option value="151-165">Unit 11（151〜165）</option>
+            <option value="166-180">Unit 12（166〜180）</option>
+            <option value="181-195">Unit 13（181〜195）</option>
+            <option value="196-210">Unit 14（196〜210）</option>
+            <option value="211-225">Unit 15（211〜225）</option>
+            <option value="226-240">Unit 16（226〜240）</option>
+            <option value="241-255">Unit 17（241〜255）</option>
+            <option value="256-270">Unit 18（256〜270）</option>
+            <option value="271-285">Unit 19（271〜285）</option>
+            <option value="286-300">Unit 20（286〜300）</option>
+            <option value="301-315">Unit 21（301〜315）</option>
+          </optgroup>
+        `
+      },
+      phrasal: {
+        key: "phrasal",
+        icon: "英",
+        iconBg: "#1e4e5f",
+        title: "英語句動詞100",
+        subtitle: "入試頻出コア動詞別（No.1〜100）",
+        wordLabel: "英語句動詞",
+        meaningLabel: "日本語訳",
+        isEnglish: true,
+        storageKey: "phrasal100_slide_v1",
+        words: PHRASAL_WORDS,
+        rangeOptionsHtml: `
+          <option value="all">全範囲 (1〜100)</option>
+          <optgroup label="基本動詞別">
+            <option value="1-10">take 系（1〜10）</option>
+            <option value="11-20">get 系（11〜20）</option>
+            <option value="21-30">put 系（21〜30）</option>
+            <option value="31-40">turn 系（31〜40）</option>
+            <option value="41-50">make / give 系（41〜50）</option>
+            <option value="51-60">break / bring 系（51〜60）</option>
+            <option value="61-70">look 系（61〜70）</option>
+            <option value="71-80">come / go 系（71〜80）</option>
+            <option value="81-90">keep / set / run 系（81〜90）</option>
+            <option value="91-100">call / carry / その他（91〜100）</option>
+          </optgroup>
+          <optgroup label="25語ごと">
+            <option value="1-25">No. 1〜25</option>
+            <option value="26-50">No. 26〜50</option>
+            <option value="51-75">No. 51〜75</option>
+            <option value="76-100">No. 76〜100</option>
+          </optgroup>
+        `
+      }
+    };
+
+    // Minimalist Washi/Ink SVG Illustrations (viewBox 0 0 80 80)
+    const ART_SVGS = {
+      eye_care: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M12 40 Q40 16 68 40 Q40 64 12 40 Z" fill="#fffdf9" stroke="#2c4364" stroke-width="3"/><circle cx="40" cy="40" r="11" fill="#2c4364"/><circle cx="44" cy="36" r="3.5" fill="#fffdf9"/><path d="M26 22 Q40 12 54 22" fill="none" stroke="#c84b31" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="14" r="3" fill="#c84b31"/></svg>`,
+      matchmake: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="24" cy="34" r="10" fill="#2c4364"/><path d="M12 62 Q24 46 36 62" fill="#2c4364"/><circle cx="56" cy="34" r="10" fill="#c84b31"/><path d="M44 62 Q56 46 68 62" fill="#c84b31"/><path d="M30 48 Q40 36 50 48" fill="none" stroke="#d99b26" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="24" r="4" fill="#d99b26"/></svg>`,
+      mirror_seen: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="34" r="21" fill="#e9eef5" stroke="#2c4364" stroke-width="3"/><rect x="35" y="55" width="10" height="16" rx="4" fill="#2c4364"/><path d="M28 28 L38 18 M34 38 L48 24" stroke="#fffdf9" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="18" r="3.5" fill="#d99b26"/></svg>`,
+      fence_peek: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="12" y="14" width="10" height="52" rx="3" fill="#2d6a4f"/><rect x="27" y="14" width="10" height="52" rx="3" fill="#2d6a4f" opacity="0.85"/><rect x="58" y="14" width="10" height="52" rx="3" fill="#2d6a4f"/><path d="M39 40 Q47.5 31 56 40 Q47.5 49 39 40 Z" fill="#fffdf9" stroke="#c84b31" stroke-width="2.5"/><circle cx="47.5" cy="40" r="4" fill="#2c4364"/></svg>`,
+      call_love: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="24" cy="42" r="11" fill="#2c4364"/><path d="M12 66 Q24 53 36 66" fill="#2c4364"/><path d="M41 34 Q48 40 41 46 M48 28 Q58 40 48 52" fill="none" stroke="#c84b31" stroke-width="3" stroke-linecap="round"/><path d="M62 24 C62 19 69 19 69 24 C69 29 62 33 62 33 C62 33 55 29 55 24 C55 19 62 19 62 24 Z" fill="#c84b31"/></svg>`,
+      fan_poem: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M40 60 L14 30 A34 34 0 0 1 66 30 Z" fill="#fbeae6" stroke="#c84b31" stroke-width="2.5"/><path d="M40 60 L27 22 M40 60 L40 19 M40 60 L53 22" stroke="#c84b31" stroke-width="1.5" opacity="0.6"/><circle cx="40" cy="36" r="6" fill="#d99b26"/></svg>`,
+      bridge_span: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M10 50 Q40 24 70 50" fill="none" stroke="#c84b31" stroke-width="4" stroke-linecap="round"/><path d="M14 50 L14 60 M28 40 L28 60 M52 40 L52 60 M66 50 L66 60" stroke="#c84b31" stroke-width="2.5"/><path d="M10 62 Q25 57 40 62 T70 62" fill="none" stroke="#2c4364" stroke-width="3" stroke-linecap="round"/><path d="M22 26 H58 M52 20 L58 26 L52 32" fill="none" stroke="#2d6a4f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      footprints: `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="24" cy="54" rx="7" ry="11" transform="rotate(-15 24 54)" fill="#2c4364"/><ellipse cx="42" cy="40" rx="7" ry="11" transform="rotate(10 42 40)" fill="#2c4364" opacity="0.8"/><ellipse cx="56" cy="24" rx="7" ry="11" transform="rotate(-10 56 24)" fill="#c84b31"/></svg>`,
+      prayer_beads: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="36" r="20" fill="none" stroke="#2c4364" stroke-width="6" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="40" cy="57" r="5" fill="#c84b31"/><path d="M37 62 L33 72 M43 62 L47 72" stroke="#c84b31" stroke-width="3" stroke-linecap="round"/></svg>`,
+      sick_bed: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="12" y="48" width="56" height="14" rx="5" fill="#e9eef5" stroke="#2c4364" stroke-width="2.5"/><circle cx="24" cy="42" r="8" fill="#2c4364"/><path d="M32 48 Q50 38 66 48" fill="#c84b31" opacity="0.75"/><path d="M22 22 L28 28 M28 22 L22 28" stroke="#c84b31" stroke-width="2.5" stroke-linecap="round"/><path d="M40 20 Q44 25 40 30" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      healing_sun: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="40" r="15" fill="#d99b26"/><path d="M40 14 V20 M40 60 V66 M14 40 H20 M60 40 H66 M22 22 L26 26 M54 54 L58 58 M58 22 L54 26 M26 54 L22 58" stroke="#d99b26" stroke-width="3" stroke-linecap="round"/><path d="M33 40 L38 45 L48 34" fill="none" stroke="#fffdf9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      left_behind: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="26" cy="42" r="9" fill="#2c4364"/><path d="M16 64 Q26 52 36 64" fill="#2c4364"/><circle cx="56" cy="26" r="7" fill="#94a3b8" opacity="0.7"/><path d="M48 44 Q56 35 64 44" fill="#94a3b8" opacity="0.5"/><path d="M38 38 L47 31" stroke="#c84b31" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/></svg>`,
+      moon_gaze: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="10" y="10" width="60" height="60" rx="14" fill="#2c4364"/><path d="M52 20 A12 12 0 1 0 60 36 A9 9 0 1 1 52 20 Z" fill="#f5d061"/><circle cx="28" cy="46" r="7" fill="#fffdf9"/><path d="M18 66 Q28 54 38 66" fill="#fffdf9"/><circle cx="44" cy="36" r="2" fill="#e9eef5"/><circle cx="50" cy="44" r="1.5" fill="#e9eef5"/></svg>`,
+      bloom_crown: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="42" r="10" fill="#d99b26"/><circle cx="40" cy="25" r="9" fill="#f28482"/><circle cx="56" cy="36" r="9" fill="#f28482"/><circle cx="50" cy="55" r="9" fill="#f28482"/><circle cx="30" cy="55" r="9" fill="#f28482"/><circle cx="24" cy="36" r="9" fill="#f28482"/><circle cx="40" cy="42" r="7" fill="#d99b26"/></svg>`,
+      care_hands: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M16 46 Q26 62 40 62 Q54 62 64 46" fill="none" stroke="#2c4364" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="34" r="12" fill="#fbeae6" stroke="#c84b31" stroke-width="2.5"/><path d="M40 28 L42 33 L47 34 L43 37 L44 42 L40 39 L36 42 L37 37 L33 34 L38 33 Z" fill="#d99b26"/></svg>`,
+      admire_flower: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M40 66 V40" stroke="#2d6a4f" stroke-width="3.5" stroke-linecap="round"/><path d="M40 56 Q28 50 28 42 Q36 44 40 52" fill="#2d6a4f"/><circle cx="40" cy="30" r="12" fill="#c84b31"/><circle cx="40" cy="30" r="5" fill="#f5d061"/><path d="M18 22 L22 26 M62 22 L58 26 M40 10 V14" stroke="#d99b26" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      wake_spark: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="44" r="18" fill="#fffdf9" stroke="#2c4364" stroke-width="3"/><circle cx="34" cy="42" r="3" fill="#2c4364"/><circle cx="46" cy="42" r="3" fill="#2c4364"/><circle cx="40" cy="52" r="3" fill="#c84b31"/><path d="M40 12 L40 20 M24 18 L28 24 M56 18 L52 24" stroke="#c84b31" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      tired_sweat: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="38" cy="44" r="18" fill="#e9eef5" stroke="#2c4364" stroke-width="2.5"/><path d="M30 42 H36 M42 42 H48 M33 53 Q38 48 43 53" fill="none" stroke="#2c4364" stroke-width="2.5" stroke-linecap="round"/><path d="M58 20 Q65 30 58 35 Q51 30 58 20 Z" fill="#3b82f6"/></svg>`,
+      thought_cloud: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M24 46 A10 10 0 0 1 26 28 A14 14 0 0 1 52 26 A10 10 0 0 1 56 46 Z" fill="#fffdf9" stroke="#2c4364" stroke-width="2.5"/><circle cx="26" cy="56" r="4" fill="#2c4364"/><circle cx="19" cy="64" r="2.5" fill="#2c4364"/><path d="M36 33 L44 33 M40 29 L40 37" stroke="#c84b31" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      sound_waves: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M26 26 C18 26 16 36 22 44 C26 50 24 58 32 58 C38 58 40 52 38 48" fill="none" stroke="#2c4364" stroke-width="3.5" stroke-linecap="round"/><path d="M44 32 Q50 40 44 48 M52 24 Q62 40 52 56 M60 18 Q72 40 60 62" fill="none" stroke="#c84b31" stroke-width="3" stroke-linecap="round"/></svg>`,
+      stare_eye: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="40" r="24" fill="#fffdf9" stroke="#2c4364" stroke-width="3"/><circle cx="40" cy="40" r="13" fill="#2c4364"/><circle cx="40" cy="40" r="5" fill="#c84b31"/><circle cx="45" cy="35" r="3" fill="#fffdf9"/></svg>`,
+      lean_pillar: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="46" y="14" width="14" height="54" rx="3" fill="#2c4364"/><circle cx="28" cy="34" r="8" fill="#c84b31"/><path d="M24 44 L44 48 M26 44 L22 66 M30 48 L36 66" stroke="#c84b31" stroke-width="4" stroke-linecap="round"/></svg>`,
+      kimono_gift: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M22 22 L40 34 L58 22 L66 36 L56 42 L56 64 L24 64 L24 42 L14 36 Z" fill="#c84b31"/><path d="M32 22 L40 36 L48 22" fill="none" stroke="#fffdf9" stroke-width="3"/><rect x="24" y="45" width="32" height="7" fill="#d99b26"/></svg>`,
+      loud_crowd: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M16 38 L44 24 V56 L16 42 Z" fill="#c84b31"/><rect x="12" y="37" width="8" height="10" rx="2" fill="#2c4364"/><path d="M52 30 L64 24 M54 40 L68 40 M52 50 L64 56" stroke="#d99b26" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      send_letter: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M12 42 L66 20 L48 64 L36 46 Z" fill="#2c4364"/><path d="M66 20 L36 46" stroke="#fffdf9" stroke-width="2.5"/><path d="M14 58 L26 52" stroke="#c84b31" stroke-width="3" stroke-linecap="round"/></svg>`,
+      reply_bubble: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="12" y="16" width="36" height="24" rx="8" fill="#e9eef5" stroke="#2c4364" stroke-width="2.5"/><rect x="32" y="42" width="36" height="24" rx="8" fill="#c84b31"/><path d="M44 54 H58 M48 49 L43 54 L48 59" fill="none" stroke="#fffdf9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      glow_blossom: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="40" r="24" fill="#fbeae6"/><circle cx="40" cy="40" r="14" fill="#f5d061" opacity="0.65"/><path d="M40 14 L44 36 L66 40 L44 44 L40 66 L36 44 L14 40 L36 36 Z" fill="#c84b31"/></svg>`,
+      lantern_clear: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="36" r="18" fill="#f5d061"/><rect x="32" y="54" width="16" height="10" rx="3" fill="#2c4364"/><path d="M40 10 V14 M16 36 H12 M68 36 H64 M22 18 L19 15 M58 18 L61 15" stroke="#d99b26" stroke-width="3" stroke-linecap="round"/></svg>`,
+      endure_flame: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="40" r="24" fill="none" stroke="#2c4364" stroke-width="3" stroke-dasharray="6 4"/><path d="M40 20 C52 34 52 52 40 58 C28 52 28 34 40 20 Z" fill="#c84b31"/><path d="M40 34 C46 42 46 50 40 54 C34 50 34 42 40 34 Z" fill="#f5d061"/></svg>`,
+      prepare_tray: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="12" y="48" width="56" height="10" rx="4" fill="#2c4364"/><circle cx="28" cy="38" r="9" fill="#c84b31"/><rect x="44" y="30" width="16" height="16" rx="4" fill="#2d6a4f"/></svg>`,
+      sit_tatami: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="12" y="54" width="56" height="12" rx="4" fill="#2d6a4f" opacity="0.8"/><circle cx="40" cy="26" r="9" fill="#2c4364"/><path d="M26 54 Q40 34 54 54 Z" fill="#2c4364"/></svg>`,
+      accompany: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="28" cy="28" r="9" fill="#2c4364"/><path d="M16 58 Q28 40 40 58" fill="#2c4364"/><circle cx="54" cy="34" r="7.5" fill="#2d6a4f"/><path d="M44 58 Q54 44 64 58" fill="#2d6a4f"/></svg>`,
+      hourglass_path: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M22 16 H58 L40 40 L58 64 H22 L40 40 Z" fill="#e9eef5" stroke="#2c4364" stroke-width="3" stroke-linejoin="round"/><path d="M30 58 H50 L40 46 Z" fill="#d99b26"/><path d="M32 22 H48 L40 32 Z" fill="#d99b26"/></svg>`,
+      dodge_season: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M16 56 Q34 22 60 24" fill="none" stroke="#2c4364" stroke-width="3.5" stroke-linecap="round"/><path d="M52 17 L62 24 L53 32" fill="none" stroke="#2c4364" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="52" r="10" fill="#fbeae6" stroke="#c84b31" stroke-width="2.5"/></svg>`,
+      wildcard_star: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="16" y="16" width="48" height="48" rx="12" fill="#e9eef5" stroke="#2c4364" stroke-width="2.5"/><path d="M40 24 L44 35 L56 36 L47 44 L50 55 L40 49 L30 55 L33 44 L24 36 L36 35 Z" fill="#d99b26"/></svg>`,
+      habit_loop: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M58 34 A20 20 0 1 0 56 50" fill="none" stroke="#2d6a4f" stroke-width="4.5" stroke-linecap="round"/><path d="M52 24 L60 35 L48 37" fill="none" stroke="#2d6a4f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="40" r="6" fill="#2c4364"/></svg>`,
+      hide_screen: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="14" y="18" width="52" height="44" rx="5" fill="#fffdf9" stroke="#2c4364" stroke-width="2.5"/><path d="M14 32 H66 M14 46 H66 M32 18 V62 M48 18 V62" stroke="#2c4364" stroke-width="1.5" opacity="0.35"/><path d="M40 34 C40 30 46 30 46 34 C46 39 40 43 40 43 C40 43 34 39 34 34 C34 30 40 30 40 34 Z" fill="#c84b31"/></svg>`,
+      droop_rain: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M22 34 A10 10 0 0 1 38 24 A12 12 0 0 1 58 34 Z" fill="#64748b"/><path d="M26 44 L22 56 M40 44 L36 58 M54 44 L50 56" stroke="#2c4364" stroke-width="3" stroke-linecap="round"/></svg>`,
+      sparkle_smile: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="42" r="20" fill="#fef3c7" stroke="#d99b26" stroke-width="3"/><path d="M31 38 Q34 34 37 38 M43 38 Q46 34 49 38" fill="none" stroke="#2c4364" stroke-width="2.5" stroke-linecap="round"/><path d="M32 48 Q40 55 48 48" fill="none" stroke="#c84b31" stroke-width="3" stroke-linecap="round"/><path d="M62 16 L64 21 L69 22 L64 24 L62 29 L60 24 L55 22 L60 21 Z" fill="#c84b31"/></svg>`,
+      balance_mid: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M40 20 V62 M26 62 H54" stroke="#2c4364" stroke-width="3.5" stroke-linecap="round"/><path d="M16 32 H64" stroke="#2c4364" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="42" r="7" fill="#d99b26"/><circle cx="60" cy="42" r="7" fill="#d99b26"/></svg>`,
+      rare_gem: `<svg viewBox="0 0 80 80" class="w-full h-full"><polygon points="40,14 62,34 40,66 18,34" fill="#2c4364"/><polygon points="40,14 52,34 40,66 28,34" fill="#3b82f6" opacity="0.65"/><path d="M18 34 H62" stroke="#fffdf9" stroke-width="2"/><circle cx="62" cy="18" r="3.5" fill="#d99b26"/></svg>`,
+      puzzle_fit: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="14" y="24" width="24" height="32" rx="5" fill="#2c4364"/><circle cx="38" cy="40" r="7" fill="#2c4364"/><rect x="42" y="24" width="24" height="32" rx="5" fill="#c84b31"/><circle cx="42" cy="40" r="7" fill="#fffdf9"/></svg>`,
+      young_bamboo: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="35" y="14" width="10" height="52" rx="4" fill="#2d6a4f"/><path d="M35 32 H45 M35 48 H45" stroke="#fffdf9" stroke-width="2.5"/><path d="M45 30 Q62 20 60 36 Q52 38 45 32 Z" fill="#84cc16"/><path d="M35 44 Q18 36 22 50 Q28 52 35 46 Z" fill="#84cc16"/></svg>`,
+      ribbon_medal: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M30 46 L24 68 L36 62 L40 68 M50 46 L56 68 L44 62 L40 68" fill="#c84b31"/><circle cx="40" cy="34" r="18" fill="#d99b26" stroke="#fffdf9" stroke-width="2.5"/><path d="M40 24 L43 31 L50 32 L45 36 L46 43 L40 39 L34 43 L35 36 L30 32 L37 31 Z" fill="#fffdf9"/></svg>`,
+      neat_gem: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="20" y="20" width="40" height="40" rx="6" transform="rotate(45 40 40)" fill="#e9eef5" stroke="#2c4364" stroke-width="3"/><rect x="28" y="28" width="24" height="24" rx="4" transform="rotate(45 40 40)" fill="#2c4364"/><circle cx="40" cy="40" r="5" fill="#d99b26"/></svg>`,
+      noble_crown: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M16 54 L20 26 L32 38 L40 20 L48 38 L60 26 L64 54 Z" fill="#d99b26" stroke="#2c4364" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="54" width="48" height="8" rx="3" fill="#2c4364"/><circle cx="40" cy="42" r="4" fill="#c84b31"/></svg>`,
+      wise_scroll: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="20" y="16" width="40" height="48" rx="4" fill="#fffdf9" stroke="#2c4364" stroke-width="2.5"/><rect x="14" y="14" width="52" height="7" rx="3.5" fill="#c84b31"/><rect x="14" y="59" width="52" height="7" rx="3.5" fill="#c84b31"/><path d="M30 32 H50 M30 40 H50 M30 48 H44" stroke="#2c4364" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      heart_compass: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="40" r="24" fill="#fffdf9" stroke="#2c4364" stroke-width="3"/><polygon points="40,22 47,40 40,58 33,40" fill="#c84b31"/><polygon points="40,40 47,40 40,58 33,40" fill="#2c4364"/><circle cx="40" cy="40" r="3" fill="#fffdf9"/></svg>`,
+      warm_tea: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M22 36 H58 L54 60 A10 10 0 0 1 44 66 H36 A10 10 0 0 1 26 60 Z" fill="#2d6a4f"/><path d="M32 28 Q30 22 34 16 M42 28 Q40 22 44 16 M50 28 Q48 22 52 16" fill="none" stroke="#c84b31" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      radiant_awe: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="40" cy="40" r="14" fill="#d99b26"/><path d="M40 10 L40 20 M40 60 L40 70 M10 40 L20 40 M60 40 L70 40 M18 18 L26 26 M54 54 L62 62 M62 18 L54 26 M26 54 L18 62" stroke="#c84b31" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="40" r="6" fill="#fffdf9"/></svg>`
+    };
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "kobun315_slide_v2";
+    const LEGACY_KEY = "kobun315_slide_v1";
+
+    const LEVEL_META = [
+      { level: 0, label: "未学習",   short: "Lv.0", intervalDays: 0,  intervalText: "未学習", color: "#cbd5e1", badgeBg: "#f1f5f9", badgeText: "#64748b", accent: "#cbd5e1" },
+      { level: 1, label: "まだ不安", short: "Lv.1", intervalDays: 0,  intervalText: "すぐ復習", color: "#e05246", badgeBg: "#fbeae6", badgeText: "#c84b31", accent: "linear-gradient(90deg, #e05246, #f07167)" },
+      { level: 2, label: "あと少し", short: "Lv.2", intervalDays: 1,  intervalText: "1日後",   color: "#f59e0b", badgeBg: "#fef3c7", badgeText: "#b45309", accent: "linear-gradient(90deg, #e05246, #f59e0b)" },
+      { level: 3, label: "定着中",   short: "Lv.3", intervalDays: 3,  intervalText: "3日後",   color: "#84cc16", badgeBg: "#ecfccb", badgeText: "#4d7c0f", accent: "linear-gradient(90deg, #f59e0b, #84cc16)" },
+      { level: 4, label: "ほぼ定着", short: "Lv.4", intervalDays: 7,  intervalText: "7日後",   color: "#10b981", badgeBg: "#d1fae5", badgeText: "#047857", accent: "linear-gradient(90deg, #84cc16, #10b981)" },
+      { level: 5, label: "完全暗記", short: "Lv.5", intervalDays: 14, intervalText: "14日後",  color: "#0f766e", badgeBg: "#ccfbf1", badgeText: "#115e59", accent: "linear-gradient(90deg, #10b981, #0f766e)" }
+    ];
+
+    const SEGMENT_COLORS = ["#e05246", "#f59e0b", "#84cc16", "#10b981", "#0f766e"];
+
+    const state = {
+      activeDeck: "kobun",
+      view: "study",
+      records: {},
+      starred: {},
+      range: "all",
+      statusFilter: "smart",
+      direction: "word-to-meaning",
+      shuffled: false,
+      deck: [],
+      deckIndex: 0,
+      isFlipped: false,
+      showHint: false,
+      isAnimating: false,
+      history: [],
+      sessionStats: { known: 0, review: 0 },
+      redSheet: false,
+      revealedIds: {},
+      expandedListIds: {}
+    };
+
+    const el = {
+      brandIcon: document.getElementById("brand-icon"),
+      brandSubtitle: document.getElementById("brand-subtitle"),
+      deckSwitcher: document.getElementById("deck-switcher"),
+      btnSpeakFront: document.getElementById("btn-speak-front"),
+      tabStudy: document.getElementById("tab-study"),
+      tabList: document.getElementById("tab-list"),
+      viewStudy: document.getElementById("view-study"),
+      viewList: document.getElementById("view-list"),
+      headerMastery: document.getElementById("header-mastery"),
+      headerMasteryBar: document.getElementById("header-mastery-bar"),
+      headerDueBadge: document.getElementById("header-due-badge"),
+      btnOpenReset: document.getElementById("btn-open-reset"),
+      modalReset: document.getElementById("modal-reset"),
+      btnCancelReset: document.getElementById("btn-cancel-reset"),
+      btnConfirmReset: document.getElementById("btn-confirm-reset"),
+      btnSim1d: document.getElementById("btn-sim-1d"),
+      btnSim3d: document.getElementById("btn-sim-3d"),
+
+      filterRange: document.getElementById("filter-range"),
+      filterStatus: document.getElementById("filter-status"),
+      btnDirection: document.getElementById("btn-direction"),
+      directionLabel: document.getElementById("direction-label"),
+      btnShuffle: document.getElementById("btn-shuffle"),
+      shuffleLabel: document.getElementById("shuffle-label"),
+      deckProgressBar: document.getElementById("deck-progress-bar"),
+      deckCounter: document.getElementById("deck-counter"),
+
+      stackBehind: document.getElementById("stack-behind"),
+      cardScene: document.getElementById("card-scene"),
+      cardDraggable: document.getElementById("card-draggable"),
+      cardInner: document.getElementById("card-inner"),
+      stampKnown: document.getElementById("stamp-known"),
+      stampReview: document.getElementById("stamp-review"),
+
+      frontAccentStrip: document.getElementById("front-accent-strip"),
+      frontNum: document.getElementById("front-num"),
+      frontLevelBadge: document.getElementById("front-level-badge"),
+      frontDuePill: document.getElementById("front-due-pill"),
+      frontMasteryMeter: document.getElementById("front-mastery-meter"),
+      frontModeHint: document.getElementById("front-mode-hint"),
+      frontText: document.getElementById("front-text"),
+      frontHintArea: document.getElementById("front-hint-area"),
+      frontHintSvg: document.getElementById("front-hint-svg"),
+      frontHintCaption: document.getElementById("front-hint-caption"),
+      btnToggleHint: document.getElementById("btn-toggle-hint"),
+      hintBtnLabel: document.getElementById("hint-btn-label"),
+      frontTimingHint: document.getElementById("front-timing-hint"),
+      btnStarFront: document.getElementById("btn-star-front"),
+
+      backAccentStrip: document.getElementById("back-accent-strip"),
+      backNum: document.getElementById("back-num"),
+      backWordMini: document.getElementById("back-word-mini"),
+      backLevelBadge: document.getElementById("back-level-badge"),
+      backMasteryMeter: document.getElementById("back-mastery-meter"),
+      backModeHint: document.getElementById("back-mode-hint"),
+      backMeanings: document.getElementById("back-meanings"),
+      backIllustSvg: document.getElementById("back-illust-svg"),
+      backCoreTag: document.getElementById("back-core-tag"),
+      backOriginText: document.getElementById("back-origin-text"),
+      backLeftHint: document.getElementById("back-left-hint"),
+      backRightHint: document.getElementById("back-right-hint"),
+      btnStarBack: document.getElementById("btn-star-back"),
+
+      deckComplete: document.getElementById("deck-complete"),
+      completeIcon: document.getElementById("complete-icon"),
+      completeTitle: document.getElementById("complete-title"),
+      completeSubtitle: document.getElementById("complete-subtitle"),
+      completeStats: document.getElementById("complete-stats"),
+      statSessionKnown: document.getElementById("stat-session-known"),
+      statSessionReview: document.getElementById("stat-session-review"),
+      statSessionRate: document.getElementById("stat-session-rate"),
+      btnRetryReview: document.getElementById("btn-retry-review"),
+      btnRestartDeck: document.getElementById("btn-restart-deck"),
+      btnResetFilters: document.getElementById("btn-reset-filters"),
+
+      studyActions: document.getElementById("study-actions"),
+      btnReview: document.getElementById("btn-review"),
+      btnReviewSub: document.getElementById("btn-review-sub"),
+      btnUndo: document.getElementById("btn-undo"),
+      btnFlip: document.getElementById("btn-flip"),
+      btnKnown: document.getElementById("btn-known"),
+      btnKnownSub: document.getElementById("btn-known-sub"),
+
+      listSearch: document.getElementById("list-search"),
+      listStatusFilter: document.getElementById("list-status-filter"),
+      btnRedSheet: document.getElementById("btn-red-sheet"),
+      listDueSummary: document.getElementById("list-due-summary"),
+      distBar: document.getElementById("dist-bar"),
+      cntLv: [
+        document.getElementById("cnt-lv0"),
+        document.getElementById("cnt-lv1"),
+        document.getElementById("cnt-lv2"),
+        document.getElementById("cnt-lv3"),
+        document.getElementById("cnt-lv4"),
+        document.getElementById("cnt-lv5")
+      ],
+      wordListContainer: document.getElementById("word-list-container"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.style.opacity = "1";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.style.opacity = "0";
+      }, 2100);
+    }
+
+    function getArtSvg(artKey) {
+      return ART_SVGS[artKey] || ART_SVGS.wildcard_star;
+    }
+
+    function getRecord(id) {
+      return state.records[id] || { level: 0, lastReviewedAt: 0, nextReviewAt: 0 };
+    }
+
+    function isDue(rec, now = Date.now()) {
+      if (!rec || rec.level === 0) return false;
+      if (rec.level === 1) return true;
+      return rec.nextReviewAt > 0 && rec.nextReviewAt <= now;
+    }
+
+    function getNextLevel(currentLevel, isKnown) {
+      if (isKnown) {
+        if (currentLevel === 0) return 2;
+        return Math.min(5, currentLevel + 1);
+      } else {
+        if (currentLevel <= 2) return 1;
+        if (currentLevel <= 4) return 2;
+        return 3;
+      }
+    }
+
+    function formatElapsed(lastReviewedAt, now = Date.now()) {
+      if (!lastReviewedAt) return "";
+      const diffMs = Math.max(0, now - lastReviewedAt);
+      const days = Math.floor(diffMs / DAY_MS);
+      if (days >= 1) return `${days}日前`;
+      const hours = Math.floor(diffMs / (60 * 60 * 1000));
+      if (hours >= 1) return `${hours}時間前`;
+      return "今日";
+    }
+
+    function formatNextDue(rec, now = Date.now()) {
+      if (!rec || rec.level === 0) return "未学習";
+      if (rec.level === 1 || rec.nextReviewAt <= now) return "復習どき";
+      const remainDays = Math.ceil((rec.nextReviewAt - now) / DAY_MS);
+      return `あと${remainDays}日`;
+    }
+
+    function renderMeterHTML(level, size = "md") {
+      const w = size === "sm" ? "w-3.5 h-1.5" : "w-5 h-1.5";
+      return SEGMENT_COLORS.map((color, i) => {
+        const filled = i < level;
+        const style = filled ? `background-color: ${color};` : "background-color: #e2e8f0;";
+        return `<span class="inline-block ${w} rounded-full transition-colors duration-300" style="${style}"></span>`;
+      }).join("");
+    }
+
+    function getDeckConfig() {
+      return DECK_CONFIGS[state.activeDeck] || DECK_CONFIGS.kobun;
+    }
+
+    function getActiveWords() {
+      return getDeckConfig().words;
+    }
+
+    function speakEnglish(text) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showToast("音声読み上げに未対応のブラウザです");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function loadStorage() {
+      state.records = {};
+      state.starred = {};
+      try {
+        const cfg = getDeckConfig();
+        const raw = localStorage.getItem(cfg.storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.records = parsed.records || {};
+            state.starred = parsed.starred || {};
+            return;
+          }
+        }
+        if (state.activeDeck === "kobun") {
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && typeof legacy === "object") {
+              const now = Date.now();
+              state.starred = legacy.starred || {};
+              const prog = legacy.progress || {};
+              for (const [id, st] of Object.entries(prog)) {
+                if (st === "mastered") {
+                  state.records[id] = { level: 3, lastReviewedAt: now, nextReviewAt: now + 3 * DAY_MS };
+                } else if (st === "review") {
+                  state.records[id] = { level: 1, lastReviewedAt: now, nextReviewAt: now };
+                }
+              }
+              saveStorage();
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveStorage() {
+      try {
+        const cfg = getDeckConfig();
+        localStorage.setItem(cfg.storageKey, JSON.stringify({
+          records: state.records,
+          starred: state.starred
+        }));
+        localStorage.setItem("slide_active_deck", state.activeDeck);
+      } catch (_) {}
+    }
+
+    function getStats() {
+      const now = Date.now();
+      const counts = [0, 0, 0, 0, 0, 0];
+      let totalLevel = 0;
+      let dueCount = 0;
+
+      const activeWords = getActiveWords();
+      for (const w of activeWords) {
+        const rec = getRecord(w.id);
+        counts[rec.level]++;
+        totalLevel += rec.level;
+        if (isDue(rec, now)) dueCount++;
+      }
+
+      const avgPct = Math.round((totalLevel / (activeWords.length * 5)) * 100);
+      return { counts, avgPct, dueCount };
+    }
+
+    function updateHeaderAndSummary() {
+      const { counts, avgPct, dueCount } = getStats();
+      el.headerMastery.textContent = `暗記度 ${avgPct}%`;
+      el.headerMasteryBar.style.width = `${avgPct}%`;
+
+      if (dueCount > 0) {
+        el.headerDueBadge.textContent = `復習 ${dueCount}`;
+        el.headerDueBadge.classList.remove("hidden");
+      } else {
+        el.headerDueBadge.classList.add("hidden");
+      }
+
+      el.listDueSummary.textContent = `復習どき：${dueCount}語`;
+      for (let lv = 0; lv <= 5; lv++) {
+        el.cntLv[lv].textContent = counts[lv];
+      }
+
+      el.distBar.innerHTML = counts.map((cnt, lv) => {
+        if (cnt === 0) return "";
+        const pct = (cnt / getActiveWords().length) * 100;
+        return `<div style="width: ${pct}%; background-color: ${LEVEL_META[lv].color};" title="Lv.${lv} (${LEVEL_META[lv].label}): ${cnt}語"></div>`;
+      }).join("");
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildSmartDeck(inRange) {
+      const now = Date.now();
+      const dueList = [];
+      const unseenList = [];
+      const futureList = [];
+
+      for (const w of inRange) {
+        const rec = getRecord(w.id);
+        if (rec.level === 0) {
+          unseenList.push({ ...w, isComeback: false });
+        } else if (isDue(rec, now)) {
+          const overdueMs = now - (rec.nextReviewAt || rec.lastReviewedAt || now);
+          dueList.push({ ...w, isComeback: true, overdueMs, level: rec.level });
+        } else {
+          futureList.push({ ...w, isComeback: false, level: rec.level, nextReviewAt: rec.nextReviewAt });
+        }
+      }
+
+      dueList.sort((a, b) => b.overdueMs - a.overdueMs || a.level - b.level);
+
+      const orderedUnseen = state.shuffled ? shuffleArray(unseenList) : unseenList;
+      const orderedDue = state.shuffled ? shuffleArray(dueList) : dueList;
+
+      const mixed = [];
+      let dIdx = 0;
+      let uIdx = 0;
+
+      if (orderedUnseen.length > 0 && orderedDue.length > 0) {
+        while (uIdx < orderedUnseen.length || dIdx < orderedDue.length) {
+          if (uIdx < orderedUnseen.length) mixed.push(orderedUnseen[uIdx++]);
+          if (dIdx < orderedDue.length) mixed.push(orderedDue[dIdx++]);
+          if (uIdx < orderedUnseen.length) mixed.push(orderedUnseen[uIdx++]);
+        }
+      } else if (orderedDue.length > 0) {
+        mixed.push(...orderedDue);
+      } else if (orderedUnseen.length > 0) {
+        mixed.push(...orderedUnseen);
+      } else {
+        futureList.sort((a, b) => a.level - b.level || a.nextReviewAt - b.nextReviewAt);
+        mixed.push(...(state.shuffled ? shuffleArray(futureList) : futureList));
+      }
+
+      return mixed;
+    }
+
+    function buildDeck(keepWordId = null) {
+      const now = Date.now();
+      const inRange = getActiveWords().filter((w) => {
+        if (state.range !== "all") {
+          const segments = state.range.split(",");
+          const matched = segments.some((seg) => {
+            const [min, max] = seg.split("-").map(Number);
+            return w.id >= min && w.id <= max;
+          });
+          if (!matched) return false;
+        }
+        return true;
+      });
+
+      let result = [];
+      if (state.statusFilter === "smart" && keepWordId === null) {
+        result = buildSmartDeck(inRange);
+      } else {
+        let filtered = inRange.filter((w) => {
+          const rec = getRecord(w.id);
+          if (state.statusFilter === "due") return isDue(rec, now);
+          if (state.statusFilter === "unseen") return rec.level === 0;
+          if (state.statusFilter === "low") return rec.level >= 1 && rec.level <= 2;
+          if (state.statusFilter === "mid") return rec.level >= 3 && rec.level <= 4;
+          if (state.statusFilter === "mastered") return rec.level === 5;
+          if (state.statusFilter === "starred") return !!state.starred[w.id];
+          return true;
+        }).map((w) => ({ ...w, isComeback: isDue(getRecord(w.id), now) }));
+
+        result = state.shuffled ? shuffleArray(filtered) : filtered;
+      }
+
+      state.deck = result;
+      state.deckIndex = 0;
+      state.isFlipped = false;
+      state.showHint = false;
+      state.history = [];
+      state.sessionStats = { known: 0, review: 0 };
+
+      if (keepWordId !== null) {
+        const idx = state.deck.findIndex((w) => w.id === keepWordId);
+        if (idx !== -1) state.deckIndex = idx;
+      }
+
+      renderStudy();
+    }
+
+    function renderStarButtons(wordId) {
+      const isStarred = !!state.starred[wordId];
+      [el.btnStarFront, el.btnStarBack].forEach((btn) => {
+        const icon = btn.querySelector("svg");
+        if (isStarred) {
+          btn.classList.add("text-amber-500");
+          btn.classList.remove("text-slate-300");
+          if (icon) icon.setAttribute("fill", "currentColor");
+        } else {
+          btn.classList.remove("text-amber-500");
+          btn.classList.add("text-slate-300");
+          if (icon) icon.setAttribute("fill", "none");
+        }
+      });
+    }
+
+    function updateHintUI(item) {
+      if (state.showHint) {
+        el.frontHintSvg.innerHTML = getArtSvg(item.art);
+        el.frontHintCaption.textContent = item.core;
+        el.frontHintArea.classList.remove("hidden");
+        el.hintBtnLabel.textContent = "絵ヒントを隠す";
+      } else {
+        el.frontHintArea.classList.add("hidden");
+        el.hintBtnLabel.textContent = "絵ヒントを見る";
+      }
+    }
+
+    function renderStudy() {
+      updateHeaderAndSummary();
+
+      const total = state.deck.length;
+      const done = Math.min(state.deckIndex, total);
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      el.deckProgressBar.style.width = `${pct}%`;
+      el.deckCounter.textContent = total > 0 ? `${Math.min(state.deckIndex + 1, total)} / ${total}` : "0 / 0";
+      if (state.deckIndex >= total && total > 0) {
+        el.deckCounter.textContent = `${total} / ${total}`;
+      }
+
+      el.btnUndo.disabled = state.history.length === 0;
+
+      if (total === 0 || state.deckIndex >= total) {
+        el.cardScene.classList.add("hidden");
+        el.stackBehind.classList.add("hidden");
+        el.studyActions.classList.add("hidden");
+        el.deckComplete.classList.remove("hidden");
+
+        if (total === 0) {
+          el.completeIcon.className = "w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4";
+          el.completeIcon.innerHTML = '<i data-lucide="inbox" class="w-8 h-8"></i>';
+          el.completeTitle.textContent = "該当する単語がありません";
+          el.completeSubtitle.textContent = "選択した条件に一致するカードは現在 0 件です。";
+          el.completeStats.classList.add("hidden");
+          el.btnRetryReview.classList.add("hidden");
+          el.btnRestartDeck.classList.add("hidden");
+          el.btnResetFilters.classList.remove("hidden");
+        } else {
+          const { known, review } = state.sessionStats;
+          const judged = known + review;
+          const rate = judged > 0 ? Math.round((known / judged) * 100) : 100;
+
+          el.completeIcon.className = "w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4";
+          el.completeIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-8 h-8"></i>';
+          el.completeTitle.textContent = "セッション完了！";
+          el.completeSubtitle.textContent = `${total}語のカードを確認しました。`;
+          el.completeStats.classList.remove("hidden");
+          el.statSessionKnown.textContent = known;
+          el.statSessionReview.textContent = review;
+          el.statSessionRate.textContent = `${rate}%`;
+
+          el.btnResetFilters.classList.add("hidden");
+          el.btnRestartDeck.classList.remove("hidden");
+          if (review > 0) el.btnRetryReview.classList.remove("hidden");
+          else el.btnRetryReview.classList.add("hidden");
+        }
+        lucide.createIcons();
+        return;
+      }
+
+      el.cardScene.classList.remove("hidden");
+      el.studyActions.classList.remove("hidden");
+      el.deckComplete.classList.add("hidden");
+
+      if (state.deckIndex + 1 < total) el.stackBehind.classList.remove("hidden");
+      else el.stackBehind.classList.add("hidden");
+
+      const item = state.deck[state.deckIndex];
+      const rec = getRecord(item.id);
+      const meta = LEVEL_META[rec.level];
+      const now = Date.now();
+      const due = isDue(rec, now);
+
+      el.cardDraggable.classList.remove("animating");
+      el.cardDraggable.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
+      el.cardDraggable.style.opacity = "1";
+      el.stampKnown.style.opacity = "0";
+      el.stampReview.style.opacity = "0";
+      el.cardInner.classList.toggle("is-flipped", state.isFlipped);
+
+      el.frontAccentStrip.style.background = meta.accent;
+      el.backAccentStrip.style.background = meta.accent;
+
+      el.frontNum.textContent = `No. ${item.id}`;
+      el.backNum.textContent = `No. ${item.id}`;
+
+      el.frontLevelBadge.textContent = `${meta.short} ${meta.label}`;
+      el.frontLevelBadge.style.backgroundColor = meta.badgeBg;
+      el.frontLevelBadge.style.color = meta.badgeText;
+
+      el.backLevelBadge.textContent = `${meta.short} ${meta.label}`;
+      el.backLevelBadge.style.backgroundColor = meta.badgeBg;
+      el.backLevelBadge.style.color = meta.badgeText;
+
+      const meterHtml = renderMeterHTML(rec.level);
+      el.frontMasteryMeter.innerHTML = meterHtml;
+      el.backMasteryMeter.innerHTML = meterHtml;
+
+      if (due && rec.lastReviewedAt > 0) {
+        const elapsed = formatElapsed(rec.lastReviewedAt, now);
+        el.frontDuePill.textContent = elapsed === "今日" ? "復習どき" : `${elapsed}の復習`;
+        el.frontDuePill.classList.remove("hidden");
+      } else {
+        el.frontDuePill.classList.add("hidden");
+      }
+
+      if (rec.level === 0) {
+        el.frontTimingHint.textContent = "はじめての単語";
+      } else {
+        const elapsed = formatElapsed(rec.lastReviewedAt, now);
+        const nextStr = formatNextDue(rec, now);
+        el.frontTimingHint.textContent = `前回: ${elapsed} ・ 次回: ${nextStr}`;
+      }
+
+      const nextRightLv = getNextLevel(rec.level, true);
+      const nextLeftLv = getNextLevel(rec.level, false);
+      el.btnKnownSub.textContent = `Lv.${nextRightLv}・${LEVEL_META[nextRightLv].intervalText}`;
+      el.btnReviewSub.textContent = `Lv.${nextLeftLv}・${LEVEL_META[nextLeftLv].intervalText}`;
+      el.backLeftHint.textContent = `← もう一度 (Lv.${nextLeftLv})`;
+      el.backRightHint.textContent = `覚えた (Lv.${nextRightLv}・${LEVEL_META[nextRightLv].intervalText}) →`;
+
+      // Populate Illustration & Etymology on Back Face
+      el.backIllustSvg.innerHTML = getArtSvg(item.art);
+      el.backCoreTag.textContent = item.core;
+      el.backOriginText.textContent = item.origin;
+
+      // Update Front Hint UI
+      updateHintUI(item);
+
+      const meanings = item.meaning.split("、");
+
+      const cfg = getDeckConfig();
+      const wordFontClass = cfg.isEnglish
+        ? "font-sans text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug break-words"
+        : "font-mincho text-4xl sm:text-5xl font-bold text-slate-900 tracking-wide leading-snug break-words";
+      const backWordFontClass = cfg.isEnglish
+        ? "font-sans text-2xl sm:text-3xl font-extrabold text-[#2c4364] tracking-tight py-2"
+        : "font-mincho text-3xl sm:text-4xl font-bold text-[#2c4364] tracking-wide py-2";
+
+      if (cfg.isEnglish && state.direction === "word-to-meaning") {
+        el.btnSpeakFront.classList.remove("hidden");
+      } else {
+        el.btnSpeakFront.classList.add("hidden");
+      }
+
+      if (state.direction === "word-to-meaning") {
+        el.frontModeHint.textContent = cfg.wordLabel;
+        el.frontText.textContent = item.word;
+        el.frontText.className = wordFontClass;
+
+        el.backWordMini.textContent = item.word;
+        el.backWordMini.className = cfg.isEnglish ? "font-sans text-sm font-extrabold text-slate-700" : "font-mincho text-sm font-bold text-slate-700";
+        el.backModeHint.textContent = cfg.meaningLabel;
+        el.backMeanings.innerHTML = meanings.map((m, idx) => `
+          <div class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-900/10 shadow-xs flex items-center gap-2.5 text-left">
+            <span class="w-5 h-5 rounded-full bg-[#e9eef5] text-[#2c4364] text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${escapeHtml(m)}</span>
+          </div>
+        `).join("");
+      } else {
+        el.frontModeHint.textContent = cfg.meaningLabel;
+        el.frontText.textContent = item.meaning;
+        el.frontText.className = "text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed break-words max-w-sm";
+
+        el.backWordMini.textContent = `No. ${item.id} の答え`;
+        el.backWordMini.className = "text-sm font-bold text-slate-700";
+        el.backModeHint.textContent = cfg.wordLabel;
+        el.backMeanings.innerHTML = `
+          <div class="${backWordFontClass}">
+            ${escapeHtml(item.word)}
+          </div>
+        `;
+      }
+
+      renderStarButtons(item.id);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function flipCard() {
+      if (state.isAnimating || state.deckIndex >= state.deck.length) return;
+      state.isFlipped = !state.isFlipped;
+      el.cardInner.classList.toggle("is-flipped", state.isFlipped);
+    }
+
+    function toggleHint() {
+      if (state.deckIndex >= state.deck.length) return;
+      state.showHint = !state.showHint;
+      updateHintUI(state.deck[state.deckIndex]);
+    }
+
+    function judgeCard(isKnown) {
+      if (state.isAnimating || state.deckIndex >= state.deck.length) return;
+      state.isAnimating = true;
+
+      const item = state.deck[state.deckIndex];
+      const prevRec = state.records[item.id] ? { ...state.records[item.id] } : null;
+      const curLv = prevRec ? prevRec.level : 0;
+      const newLv = getNextLevel(curLv, isKnown);
+      const now = Date.now();
+      const intervalMs = LEVEL_META[newLv].intervalDays * DAY_MS;
+
+      state.history.push({
+        id: item.id,
+        prevRec,
+        isKnown,
+        deckIndex: state.deckIndex
+      });
+
+      state.records[item.id] = {
+        level: newLv,
+        lastReviewedAt: now,
+        nextReviewAt: now + intervalMs
+      };
+
+      if (isKnown) state.sessionStats.known++;
+      else state.sessionStats.review++;
+      saveStorage();
+
+      const dir = isKnown ? 1 : -1;
+      el.stampKnown.style.opacity = dir === 1 ? "1" : "0";
+      el.stampReview.style.opacity = dir === -1 ? "1" : "0";
+      el.cardDraggable.classList.add("animating");
+      el.cardDraggable.style.transform = `translate3d(${dir * 420}px, 24px, 0) rotate(${dir * 18}deg)`;
+      el.cardDraggable.style.opacity = "0";
+
+      setTimeout(() => {
+        state.deckIndex++;
+        state.isFlipped = false;
+        state.showHint = false;
+        state.isAnimating = false;
+        renderStudy();
+      }, 250);
+    }
+
+    function undoLast() {
+      if (state.isAnimating || state.history.length === 0) return;
+      const last = state.history.pop();
+      if (last.prevRec === null) {
+        delete state.records[last.id];
+      } else {
+        state.records[last.id] = last.prevRec;
+      }
+      if (last.isKnown && state.sessionStats.known > 0) state.sessionStats.known--;
+      if (!last.isKnown && state.sessionStats.review > 0) state.sessionStats.review--;
+      saveStorage();
+
+      state.deckIndex = last.deckIndex;
+      state.isFlipped = false;
+      state.showHint = false;
+      renderStudy();
+      showToast("ひとつ前のカードに戻しました");
+    }
+
+    function toggleStarCurrent() {
+      if (state.deckIndex >= state.deck.length) return;
+      const item = state.deck[state.deckIndex];
+      if (state.starred[item.id]) {
+        delete state.starred[item.id];
+        showToast(`「${item.word}」の★を外しました`);
+      } else {
+        state.starred[item.id] = true;
+        showToast(`「${item.word}」を★に追加しました`);
+      }
+      saveStorage();
+      renderStarButtons(item.id);
+      updateHeaderAndSummary();
+    }
+
+    // ==================== SWIPE / DRAG INTERACTION ====================
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragCurrentX = 0;
+    let isDragging = false;
+    let hasMoved = false;
+
+    function onPointerDown(e) {
+      if (state.isAnimating || state.deckIndex >= state.deck.length) return;
+      if (e.target.closest("button")) return;
+      isDragging = true;
+      hasMoved = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragCurrentX = 0;
+      el.cardDraggable.classList.remove("animating");
+      el.cardDraggable.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (!hasMoved && Math.hypot(dx, dy) > 8) {
+        hasMoved = true;
+      }
+      if (!hasMoved) return;
+
+      dragCurrentX = dx;
+      const rotate = Math.max(-18, Math.min(18, dx * 0.055));
+      el.cardDraggable.style.transform = `translate3d(${dx}px, ${dy * 0.12}px, 0) rotate(${rotate}deg)`;
+
+      const threshold = 95;
+      if (dx > 18) {
+        el.stampKnown.style.opacity = String(Math.min(1, (dx - 18) / threshold));
+        el.stampReview.style.opacity = "0";
+      } else if (dx < -18) {
+        el.stampReview.style.opacity = String(Math.min(1, (-dx - 18) / threshold));
+        el.stampKnown.style.opacity = "0";
+      } else {
+        el.stampKnown.style.opacity = "0";
+        el.stampReview.style.opacity = "0";
+      }
+    }
+
+    function onPointerUp(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      try {
+        el.cardDraggable.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+
+      if (!hasMoved) {
+        flipCard();
+        return;
+      }
+
+      if (dragCurrentX > 95) {
+        judgeCard(true);
+      } else if (dragCurrentX < -95) {
+        judgeCard(false);
+      } else {
+        el.cardDraggable.classList.add("animating");
+        el.cardDraggable.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
+        el.stampKnown.style.opacity = "0";
+        el.stampReview.style.opacity = "0";
+      }
+    }
+
+    el.cardDraggable.addEventListener("pointerdown", onPointerDown);
+    el.cardDraggable.addEventListener("pointermove", onPointerMove);
+    el.cardDraggable.addEventListener("pointerup", onPointerUp);
+    el.cardDraggable.addEventListener("pointercancel", onPointerUp);
+
+    // ==================== LIST VIEW ====================
+    function renderList() {
+      updateHeaderAndSummary();
+
+      const now = Date.now();
+      const query = el.listSearch.value.trim().toLowerCase();
+      const filter = el.listStatusFilter.value;
+
+      const items = getActiveWords().filter((w) => {
+        const rec = getRecord(w.id);
+        if (filter === "due" && !isDue(rec, now)) return false;
+        if (filter === "unseen" && rec.level !== 0) return false;
+        if (filter === "low" && !(rec.level >= 1 && rec.level <= 2)) return false;
+        if (filter === "mid" && !(rec.level >= 3 && rec.level <= 4)) return false;
+        if (filter === "mastered" && rec.level !== 5) return false;
+        if (filter === "starred" && !state.starred[w.id]) return false;
+        if (query) {
+          const hay = `${w.id} ${w.word} ${w.meaning} ${w.core} ${w.origin}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (items.length === 0) {
+        el.wordListContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-900/10 p-8 text-center text-sm text-slate-500">
+            一致する単語が見つかりませんでした。
+          </div>
+        `;
+        return;
+      }
+
+      el.wordListContainer.innerHTML = items.map((w) => {
+        const rec = getRecord(w.id);
+        const meta = LEVEL_META[rec.level];
+        const due = isDue(rec, now);
+        const isStarred = !!state.starred[w.id];
+        const masked = state.redSheet && !state.revealedIds[w.id];
+        const expanded = !!state.expandedListIds[w.id];
+
+        let timingTag = "";
+        if (rec.level > 0) {
+          const elapsed = formatElapsed(rec.lastReviewedAt, now);
+          const nextStr = formatNextDue(rec, now);
+          timingTag = due
+            ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-100/90 px-1.5 py-0.5 rounded-full">${elapsed === "今日" ? "復習どき" : `${elapsed}・復習どき`}</span>`
+            : `<span class="text-[10px] font-medium text-slate-400">次回 ${nextStr}</span>`;
+        }
+
+        const originPanel = expanded ? `
+          <div class="mt-2.5 pt-2.5 border-t border-slate-200/70 flex items-center gap-3">
+            <div class="illust-box w-14 h-14 rounded-xl p-1 flex items-center justify-center shrink-0">
+              ${getArtSvg(w.art)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-bold text-[#c84b31] mb-0.5">${escapeHtml(w.core)}</div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(w.origin)}</p>
+            </div>
+          </div>
+        ` : "";
+
+        return `
+          <div class="bg-[#fffdf9] rounded-2xl border border-slate-900/10 px-3.5 py-3 shadow-xs hover:border-[#2c4364]/30 transition-colors" data-word-row="${w.id}">
+            <div class="flex items-center gap-3">
+              <button type="button" data-action="jump" data-id="${w.id}" title="このカードから学習" class="w-9 h-9 rounded-xl bg-[#e9eef5] text-[#2c4364] text-xs font-extrabold tabular-nums shrink-0 hover:bg-[#2c4364] hover:text-white transition-colors">
+                ${w.id}
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button type="button" data-action="jump" data-id="${w.id}" class="${getDeckConfig().isEnglish ? 'font-sans text-base sm:text-lg font-extrabold tracking-tight' : 'font-mincho text-base sm:text-lg font-bold'} text-slate-900 hover:text-[#2c4364] transition-colors text-left">
+                    ${escapeHtml(w.word)}
+                  </button>
+                  ${timingTag}
+                </div>
+                <div data-action="peek" data-id="${w.id}" class="mt-0.5 text-xs sm:text-sm text-slate-600 leading-snug inline-block px-1.5 py-0.5 -mx-1.5 ${masked ? "red-sheet-masked" : ""}">
+                  ${escapeHtml(w.meaning)}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="toggle-origin" data-id="${w.id}" title="絵と由来を見る" aria-label="絵と由来を見る" class="p-1.5 rounded-lg transition-colors ${expanded ? "bg-[#e9eef5] text-[#2c4364]" : "text-slate-400 hover:text-[#2c4364] hover:bg-slate-100"}">
+                  <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-action="cycle-level" data-id="${w.id}" title="タップで暗記度を変更" class="flex flex-col items-end gap-1 px-1.5 py-1 rounded-xl hover:bg-slate-100/80 transition-colors">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: ${meta.badgeBg}; color: ${meta.badgeText};">
+                    ${meta.short} ${meta.label}
+                  </span>
+                  <div class="flex items-center gap-0.5">
+                    ${renderMeterHTML(rec.level, "sm")}
+                  </div>
+                </button>
+                <button type="button" data-action="toggle-star" data-id="${w.id}" aria-label="お気に入り" class="p-1.5 rounded-lg transition-colors ${isStarred ? "text-amber-500" : "text-slate-300 hover:text-amber-500"}">
+                  <i data-lucide="star" class="w-4 h-4" ${isStarred ? 'fill="currentColor"' : ""}></i>
+                </button>
+              </div>
+            </div>
+            ${originPanel}
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    el.wordListContainer.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      const id = Number(target.dataset.id);
+
+      if (action === "jump") {
+        state.range = "all";
+        state.statusFilter = "all";
+        state.shuffled = false;
+        el.filterRange.value = "all";
+        el.filterStatus.value = "all";
+        el.shuffleLabel.textContent = "番号順";
+        el.btnShuffle.classList.remove("bg-[#e9eef5]", "border-[#2c4364]/40", "text-[#2c4364]");
+        switchView("study");
+        buildDeck(id);
+      } else if (action === "toggle-origin") {
+        state.expandedListIds[id] = !state.expandedListIds[id];
+        renderList();
+      } else if (action === "cycle-level") {
+        const cur = getRecord(id).level;
+        const nextLv = (cur + 1) % 6;
+        if (nextLv === 0) {
+          delete state.records[id];
+        } else {
+          const now = Date.now();
+          state.records[id] = {
+            level: nextLv,
+            lastReviewedAt: now,
+            nextReviewAt: now + LEVEL_META[nextLv].intervalDays * DAY_MS
+          };
+        }
+        saveStorage();
+        renderList();
+      } else if (action === "toggle-star") {
+        if (state.starred[id]) delete state.starred[id];
+        else state.starred[id] = true;
+        saveStorage();
+        renderList();
+      } else if (action === "peek" && state.redSheet) {
+        state.revealedIds[id] = !state.revealedIds[id];
+        renderList();
+      }
+    });
+
+    // ==================== TIME SIMULATION (TESTING) ====================
+    function simulateTimePass(days) {
+      const shiftMs = days * DAY_MS;
+      let affected = 0;
+      for (const id of Object.keys(state.records)) {
+        const rec = state.records[id];
+        if (rec && rec.level > 0) {
+          rec.lastReviewedAt = (rec.lastReviewedAt || Date.now()) - shiftMs;
+          rec.nextReviewAt = (rec.nextReviewAt || Date.now()) - shiftMs;
+          affected++;
+        }
+      }
+      saveStorage();
+      el.modalReset.classList.add("hidden");
+      if (affected === 0) {
+        showToast("まず数語カードを進めてから試してください");
+        return;
+      }
+      state.statusFilter = "smart";
+      el.filterStatus.value = "smart";
+      showToast(`${days}日経過をシミュレートしました（復習カードが混ざります）`);
+      if (state.view === "study") buildDeck();
+      else renderList();
+    }
+
+    el.btnSim1d.addEventListener("click", () => simulateTimePass(1));
+    el.btnSim3d.addEventListener("click", () => simulateTimePass(3));
+
+    // ==================== VIEW SWITCH & CONTROLS ====================
+    function switchView(view) {
+      state.view = view;
+      if (view === "study") {
+        el.viewStudy.classList.remove("hidden");
+        el.viewList.classList.add("hidden");
+        el.tabStudy.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#2c4364] shadow-sm flex items-center gap-1.5";
+        el.tabList.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+        renderStudy();
+      } else {
+        el.viewStudy.classList.add("hidden");
+        el.viewList.classList.remove("hidden");
+        el.tabList.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#2c4364] shadow-sm flex items-center gap-1.5";
+        el.tabStudy.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+        renderList();
+      }
+    }
+
+    el.tabStudy.addEventListener("click", () => switchView("study"));
+    el.tabList.addEventListener("click", () => switchView("list"));
+
+    el.filterRange.addEventListener("change", () => {
+      state.range = el.filterRange.value;
+      buildDeck();
+    });
+
+    el.filterStatus.addEventListener("change", () => {
+      state.statusFilter = el.filterStatus.value;
+      buildDeck();
+    });
+
+    el.btnDirection.addEventListener("click", () => {
+      state.direction = state.direction === "word-to-meaning" ? "meaning-to-word" : "word-to-meaning";
+      el.directionLabel.textContent = state.direction === "word-to-meaning" ? "単語 → 意味" : "意味 → 単語";
+      state.isFlipped = false;
+      renderStudy();
+    });
+
+    el.btnShuffle.addEventListener("click", () => {
+      state.shuffled = !state.shuffled;
+      el.shuffleLabel.textContent = state.shuffled ? "シャッフル" : "番号順";
+      el.btnShuffle.classList.toggle("bg-[#e9eef5]", state.shuffled);
+      el.btnShuffle.classList.toggle("border-[#2c4364]/40", state.shuffled);
+      el.btnShuffle.classList.toggle("text-[#2c4364]", state.shuffled);
+      buildDeck();
+    });
+
+    el.btnToggleHint.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleHint();
+    });
+
+    el.btnStarFront.addEventListener("click", (e) => { e.stopPropagation(); toggleStarCurrent(); });
+    el.btnStarBack.addEventListener("click", (e) => { e.stopPropagation(); toggleStarCurrent(); });
+
+    el.btnKnown.addEventListener("click", () => judgeCard(true));
+    el.btnReview.addEventListener("click", () => judgeCard(false));
+    el.btnFlip.addEventListener("click", flipCard);
+    el.btnUndo.addEventListener("click", undoLast);
+
+    el.btnRetryReview.addEventListener("click", () => {
+      state.statusFilter = "low";
+      el.filterStatus.value = "low";
+      buildDeck();
+    });
+
+    el.btnRestartDeck.addEventListener("click", () => {
+      buildDeck();
+    });
+
+    el.btnResetFilters.addEventListener("click", () => {
+      state.range = "all";
+      state.statusFilter = "smart";
+      el.filterRange.value = "all";
+      el.filterStatus.value = "smart";
+      buildDeck();
+    });
+
+    el.listSearch.addEventListener("input", renderList);
+    el.listStatusFilter.addEventListener("change", renderList);
+
+    el.btnRedSheet.addEventListener("click", () => {
+      state.redSheet = !state.redSheet;
+      state.revealedIds = {};
+      el.btnRedSheet.classList.toggle("bg-rose-600", state.redSheet);
+      el.btnRedSheet.classList.toggle("text-white", state.redSheet);
+      el.btnRedSheet.classList.toggle("border-rose-600", state.redSheet);
+      el.btnRedSheet.classList.toggle("bg-white", !state.redSheet);
+      el.btnRedSheet.classList.toggle("text-slate-700", !state.redSheet);
+      if (state.redSheet) showToast("赤シートON：タップで意味を確認できます");
+      renderList();
+    });
+
+    // Reset & Settings modal
+    el.btnOpenReset.addEventListener("click", () => el.modalReset.classList.remove("hidden"));
+    el.btnCancelReset.addEventListener("click", () => el.modalReset.classList.add("hidden"));
+    el.modalReset.addEventListener("click", (e) => {
+      if (e.target === el.modalReset) el.modalReset.classList.add("hidden");
+    });
+    el.btnConfirmReset.addEventListener("click", () => {
+      state.records = {};
+      state.starred = {};
+      saveStorage();
+      el.modalReset.classList.add("hidden");
+      showToast("学習記録をリセットしました");
+      if (state.view === "study") buildDeck();
+      else renderList();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "study") return;
+      if (!el.modalReset.classList.contains("hidden")) {
+        if (e.key === "Escape") el.modalReset.classList.add("hidden");
+        return;
+      }
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+
+      if (e.code === "Space" || e.key === "Enter") {
+        e.preventDefault();
+        flipCard();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        judgeCard(true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        judgeCard(false);
+      } else if (e.key === "h" || e.key === "H") {
+        e.preventDefault();
+        toggleHint();
+      } else if (e.key === "z" || e.key === "Z") {
+        e.preventDefault();
+        undoLast();
+      } else if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        toggleStarCurrent();
+      }
+    });
+
+    function applyDeckUI() {
+      const cfg = getDeckConfig();
+      el.brandIcon.textContent = cfg.icon;
+      el.brandIcon.style.backgroundColor = cfg.iconBg;
+      el.brandSubtitle.textContent = cfg.subtitle;
+      el.deckSwitcher.value = cfg.key;
+      el.filterRange.innerHTML = cfg.rangeOptionsHtml;
+      el.filterRange.value = "all";
+      state.range = "all";
+      state.expandedListIds = {};
+      state.revealedIds = {};
+      const allOpt = el.listStatusFilter.querySelector('option[value="all"]');
+      if (allOpt) allOpt.textContent = `すべて (${cfg.words.length})`;
+    }
+
+    function switchDeck(deckKey) {
+      if (!DECK_CONFIGS[deckKey]) return;
+      state.activeDeck = deckKey;
+      try { localStorage.setItem("slide_active_deck", deckKey); } catch (_) {}
+      loadStorage();
+      applyDeckUI();
+      if (state.view === "study") buildDeck();
+      else renderList();
+      showToast(`${getDeckConfig().title} に切り替えました`);
+    }
+
+    el.deckSwitcher.addEventListener("change", () => switchDeck(el.deckSwitcher.value));
+    el.btnSpeakFront.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.deckIndex < state.deck.length) {
+        speakEnglish(state.deck[state.deckIndex].word);
+      }
+    });
+
+    // Init
+    try {
+      const savedDeck = localStorage.getItem("slide_active_deck");
+      if (savedDeck && DECK_CONFIGS[savedDeck]) state.activeDeck = savedDeck;
+    } catch (_) {}
+    loadStorage();
+    applyDeckUI();
+    lucide.createIcons();
+    buildDeck();
+  </script>
+</body>
+</html>
