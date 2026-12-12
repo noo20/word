@@ -681,17 +681,18 @@
         <div class="mt-1 text-[11px] text-slate-500">「おすすめ（復習ミックス）」では、期限が来た単語が未学習カードの合間にちょこちょこ再出題されます。</div>
       </div>
 
-      <!-- Time Travel Simulator for Testing -->
-      <div class="border border-amber-200 bg-amber-50/60 rounded-xl p-3">
-        <div class="text-xs font-bold text-amber-900 mb-1 flex items-center gap-1.5">
-          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-          <span>時間経過テスト（学習日時を過去へずらす）</span>
+      <!-- Force Reload Latest App Version (for Home Screen Web App) -->
+      <div class="border border-sky-200/80 bg-sky-50/60 rounded-xl p-3 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-sky-950 flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-700"></i>
+            <span>アプリを最新版に更新</span>
+          </div>
+          <p class="text-[11px] text-sky-900/75 mt-0.5 leading-snug">学習記録を残したまま最新画面を再読み込みします。</p>
         </div>
-        <p class="text-[11px] text-amber-800/80 mb-2.5">今学習した単語が1日後・3日後にどう再出題されるかすぐ試せます。</p>
-        <div class="flex gap-2">
-          <button id="btn-sim-1d" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors">+1日進める</button>
-          <button id="btn-sim-3d" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors">+3日進める</button>
-        </div>
+        <button id="btn-reload-app" type="button" class="py-1.5 px-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition-colors shrink-0">
+          再読み込み
+        </button>
       </div>
 
       <!-- Backup / Transfer Section -->
@@ -1452,8 +1453,7 @@
       modalReset: document.getElementById("modal-reset"),
       btnCancelReset: document.getElementById("btn-cancel-reset"),
       btnConfirmReset: document.getElementById("btn-confirm-reset"),
-      btnSim1d: document.getElementById("btn-sim-1d"),
-      btnSim3d: document.getElementById("btn-sim-3d"),
+      btnReloadApp: document.getElementById("btn-reload-app"),
       btnExportCode: document.getElementById("btn-export-code"),
       btnExportFile: document.getElementById("btn-export-file"),
       importCodeInput: document.getElementById("import-code-input"),
@@ -2347,53 +2347,15 @@
       }
     });
 
-    // ==================== TIME SIMULATION (TESTING) ====================
-    function simulateTimePass(days) {
-      const shiftMs = days * DAY_MS;
-      let affected = 0;
-      if (state.view === "home") {
-        for (const key of Object.keys(DECK_CONFIGS)) {
-          const data = loadDeckRecords(key);
-          let deckChanged = false;
-          for (const id of Object.keys(data.records)) {
-            const rec = data.records[id];
-            if (rec && rec.level > 0) {
-              rec.lastReviewedAt = (rec.lastReviewedAt || Date.now()) - shiftMs;
-              rec.nextReviewAt = (rec.nextReviewAt || Date.now()) - shiftMs;
-              affected++;
-              deckChanged = true;
-            }
-          }
-          if (deckChanged) {
-            try { localStorage.setItem(DECK_CONFIGS[key].storageKey, JSON.stringify(data)); } catch (_) {}
-          }
-        }
+    // ==================== FORCE RELOAD LATEST VERSION ====================
+    el.btnReloadApp.addEventListener("click", () => {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        const freshUrl = `${window.location.origin}${window.location.pathname}?v=${Date.now()}`;
+        window.location.replace(freshUrl);
       } else {
-        for (const id of Object.keys(state.records)) {
-          const rec = state.records[id];
-          if (rec && rec.level > 0) {
-            rec.lastReviewedAt = (rec.lastReviewedAt || Date.now()) - shiftMs;
-            rec.nextReviewAt = (rec.nextReviewAt || Date.now()) - shiftMs;
-            affected++;
-          }
-        }
-        saveStorage();
+        window.location.reload();
       }
-      el.modalReset.classList.add("hidden");
-      if (affected === 0) {
-        showToast("まず数語カードを進めてから試してください");
-        return;
-      }
-      state.statusFilter = "smart";
-      el.filterStatus.value = "smart";
-      showToast(`${days}日経過をシミュレートしました（復習カードが混ざります）`);
-      if (state.view === "home") renderHome();
-      else if (state.view === "study") buildDeck();
-      else renderList();
-    }
-
-    el.btnSim1d.addEventListener("click", () => simulateTimePass(1));
-    el.btnSim3d.addEventListener("click", () => simulateTimePass(3));
+    });
 
     // ==================== VIEW SWITCH & CONTROLS ====================
     function loadDeckRecords(deckKey) {
