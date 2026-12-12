@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>スライド単語帳｜古典単語315 ＆ 英語句動詞100</title>
+  <title>スライド単語帳｜古典単語315・古文敬語40・英語句動詞100</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -205,7 +205,7 @@
         </div>
         <div class="flex flex-col min-w-0">
           <h1 id="brand-title" class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">スライド単語帳</h1>
-          <p id="brand-subtitle" class="text-[10px] text-slate-500 leading-none hidden sm:block truncate">古文単語315 ＆ 英語句動詞100</p>
+          <p id="brand-subtitle" class="text-[10px] text-slate-500 leading-none hidden sm:block truncate">古文単語・古文敬語・英語句動詞</p>
         </div>
       </div>
 
@@ -218,6 +218,10 @@
         <button id="tab-list" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
           <i data-lucide="list" class="w-3.5 h-3.5"></i>
           <span>一覧</span>
+        </button>
+        <button id="tab-quiz" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+          <span>演習</span>
         </button>
       </nav>
 
@@ -253,6 +257,96 @@
       <!-- Quick Tip -->
       <div class="text-center text-xs text-slate-400 pt-1">
         左右スワイプで暗記度（Lv.0〜Lv.5）を記録・忘却曲線に合わせて自動復習
+      </div>
+    </section>
+
+    <!-- ==================== KEIGO QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="hidden flex-1 flex flex-col gap-3.5 pb-4">
+      <!-- Mode Filters & Progress -->
+      <div class="flex flex-col gap-2">
+        <div id="quiz-mode-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Injected by JS per deck -->
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="flex-1 h-2 rounded-full bg-slate-200/80 overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full rounded-full bg-[#6b3fa0] transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="quiz-counter" class="text-xs font-extrabold text-slate-600 tabular-nums shrink-0">1 / 30</span>
+          <span id="quiz-score-pill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold tabular-nums shrink-0">正解 0</span>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="quiz-card" class="bg-[#fffdf9] rounded-3xl border border-slate-900/10 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="quiz-qnum" class="px-2.5 py-0.5 rounded-full bg-[#6b3fa0] text-white text-xs font-bold tabular-nums">Q1</span>
+            <span id="quiz-type-badge" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">短文穴埋め</span>
+          </div>
+          <button id="btn-quiz-shuffle" type="button" class="text-xs font-bold text-slate-500 hover:text-[#6b3fa0] flex items-center gap-1 transition-colors">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            <span>シャッフル</span>
+          </button>
+        </div>
+
+        <p id="quiz-prompt" class="text-xs font-semibold text-slate-500"></p>
+
+        <div class="rounded-2xl bg-[#f7f4ee] border border-slate-900/8 px-4 py-4 sm:py-5 text-center">
+          <p id="quiz-sentence" class="font-mincho text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></p>
+          <p id="quiz-hint" class="hidden text-xs font-semibold text-slate-500 mt-2"></p>
+        </div>
+
+        <!-- Standard 4 Choices -->
+        <div id="quiz-choices" class="flex flex-col gap-2">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- 2-Slot Verb + Preposition Selector (for Phrasal Verb fill-in-the-blank) -->
+        <div id="quiz-dual-wrap" class="hidden flex flex-col gap-3">
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-500 mb-1.5">① 動詞を選ぶ</div>
+            <div id="quiz-verb-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-500 mb-1.5">② 前置詞・副詞を選ぶ</div>
+            <div id="quiz-prep-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+          <button id="btn-quiz-submit-dual" type="button" disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-400 text-sm font-extrabold transition-all">
+            動詞と前置詞を選んで回答する
+          </button>
+        </div>
+
+        <!-- Feedback & Explanation -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-3.5 border text-left">
+          <div id="quiz-feedback-head" class="text-sm font-extrabold mb-1.5"></div>
+          <p id="quiz-feedback-trans" class="text-xs font-bold text-slate-700 mb-1"></p>
+          <p id="quiz-feedback-explain" class="text-xs text-slate-600 leading-relaxed"></p>
+          <button id="btn-quiz-next" type="button" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-[#6b3fa0] hover:bg-[#583286] text-white text-sm font-bold transition-all active:scale-[0.98] flex items-center justify-center gap-1.5">
+            <span>次の問題へ</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Complete Screen -->
+      <div id="quiz-complete" class="hidden bg-[#fffdf9] rounded-3xl border border-slate-900/10 p-6 shadow-sm text-center flex flex-col items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-purple-100 text-[#6b3fa0] flex items-center justify-center">
+          <i data-lucide="award" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <h3 id="quiz-complete-title" class="text-lg font-extrabold text-slate-900">演習 お疲れさまでした！</h3>
+          <p id="quiz-result-summary" class="text-sm font-bold text-[#6b3fa0] mt-1 tabular-nums"></p>
+        </div>
+        <div id="quiz-missed-list" class="hidden w-full text-left flex flex-col gap-2 max-h-56 overflow-y-auto"></div>
+        <div class="w-full flex flex-col sm:flex-row gap-2 pt-1">
+          <button id="btn-quiz-retry-missed" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-[#c84b31] hover:bg-[#b03e27] text-white text-sm font-bold transition-all">
+            間違えた問題だけ復習
+          </button>
+          <button id="btn-quiz-restart" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#6b3fa0] hover:bg-[#583286] text-white text-sm font-bold transition-all">
+            もう一度挑戦する
+          </button>
+        </div>
       </div>
     </section>
 
@@ -572,7 +666,7 @@
 
   <!-- Settings / Time Simulation / Reset Modal -->
   <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">復習スケジュール・設定</h3>
         <button id="btn-cancel-reset" type="button" aria-label="閉じる" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -597,6 +691,37 @@
         <div class="flex gap-2">
           <button id="btn-sim-1d" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors">+1日進める</button>
           <button id="btn-sim-3d" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors">+3日進める</button>
+        </div>
+      </div>
+
+      <!-- Backup / Transfer Section -->
+      <div class="border border-slate-200 bg-[#f7f4ee]/70 rounded-xl p-3 flex flex-col gap-2.5">
+        <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-[#2c4364]"></i>
+          <span>学習記録の引き継ぎ・バックアップ</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">全単語帳（古典単語・古文敬語・英語句動詞）の暗記度とお気に入りをまとめて保存・復元できます。</p>
+        <div class="flex gap-2">
+          <button id="btn-export-code" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#2c4364] hover:bg-[#1f314a] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>コードをコピー</span>
+          </button>
+          <button id="btn-export-file" type="button" class="py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors flex items-center justify-center gap-1 shrink-0">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>ファイル保存</span>
+          </button>
+        </div>
+        <div class="flex gap-1.5 pt-1 border-t border-slate-200/80">
+          <input id="import-code-input" type="text" placeholder="引き継ぎコードを貼り付け..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2c4364]/30" />
+          <button id="btn-import-code" type="button" class="py-1.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors shrink-0">復元</button>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] text-slate-400">JSONファイルから戻す場合</span>
+          <button id="btn-import-file" type="button" class="text-[11px] font-bold text-[#2c4364] hover:underline flex items-center gap-1">
+            <i data-lucide="upload" class="w-3 h-3"></i>
+            <span>ファイルから復元</span>
+          </button>
+          <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
         </div>
       </div>
 
@@ -1033,6 +1158,49 @@
       { id: 100, word: "hold back", meaning: "（感情・涙を）抑える、引き止める、ためらう", core: "hold（つかむ）＋back（後ろへ引っ張って止める）", origin: "前に飛び出そうとする涙・怒り・人などを後ろへぐっと押さえ込むイメージ。", art: "endure_flame", ex: "She tried to hold back her tears.", exJa: "彼女は涙を抑えようとした。" }
     ];
 
+    const KEIGO_WORDS = [
+      { id: 1, word: "おはす・おはします", meaning: "【尊敬】いらっしゃる・おありになる、【尊敬補助】〜いらっしゃる", core: "サ変・四段｜「あり・行く・来」の尊敬語", origin: "「あり・行く・来」のすべてに使える万能尊敬語。動詞の下につくと「〜いらっしゃる」の補助動詞になります。「おはします」はより敬意が高い表現。", art: "accompany", ex: "高貴なる御方、奥におはします。", exJa: "高貴なお方が奥にいらっしゃる。" },
+      { id: 2, word: "いますがり・いまそかり", meaning: "【尊敬】いらっしゃる・お出でになる、【尊敬補助】〜いらっしゃる", core: "ラ変｜「あり・行く・来」の尊敬語", origin: "「居ます＋がり（あり）」が語源。「おはす」と同じく「あり・行く・来」の尊敬語として使われ、やや古風な響きがあります。", art: "accompany", ex: "昔、ここに翁のいますがりけり。", exJa: "昔、ここに老人がいらっしゃった。" },
+      { id: 3, word: "まします", meaning: "【尊敬】いらっしゃる・おいでになる", core: "サ行四段｜「あり・居り」の最高尊敬語", origin: "「座す（ます）」を重ねた最上級の尊敬語。主に神仏・帝・上皇など極めて身分の高い対象に対して使われます。", art: "accompany", ex: "この山には尊き神まします。", exJa: "この山には尊い神がいらっしゃる。" },
+      { id: 4, word: "のたまふ・のたまはす", meaning: "【尊敬】おっしゃる", core: "ハ行四段 / サ行下二段｜「言ふ」の尊敬語", origin: "「宣り（のり）＋給ふ」が語源。「のたまはす」は最高敬語（帝・后など）。現代語の「のたまう」のもとになった語です。", art: "call_love", ex: "帝、かくのたまはせけり。", exJa: "帝はこのようにおっしゃった。" },
+      { id: 5, word: "仰す・仰せらる", meaning: "【尊敬】おっしゃる、お命じになる", core: "サ行下二段｜「言ふ・命ず」の尊敬語", origin: "上位者が下位者に「言い聞かせる・命令する」ニュアンスを含みます。「仰せらる」はさらに敬意が高い形（二重敬語扱い）。", art: "call_love", ex: "関白、厳かに仰せ下し給ふ。", exJa: "関白が厳かにご命令をお下しになる。" },
+      { id: 6, word: "思す・思し召す", meaning: "【尊敬】お思いになる", core: "サ行四段｜「思ふ」の尊敬語", origin: "「思ほす（おもほす）」が縮まった語。「思し召す」は「思す＋召す」でより敬意が高い形。「おぼゆ（思われる）」は敬語ではないので混同注意！", art: "mirror_seen", ex: "姫君、深く悲しく思し召す。", exJa: "姫君は深く悲しくお思いになる。" },
+      { id: 7, word: "御覧ず", meaning: "【尊敬】ご覧になる", core: "サ変｜「見る」の尊敬語", origin: "漢語「御覧」＋サ変動詞「す」。「見る」の尊敬語として頻出で、「見給ふ」より敬意が高い表現です。", art: "eye_care", ex: "帝、庭の桜を御覧ず。", exJa: "帝が庭の桜をご覧になる。" },
+      { id: 8, word: "みそなはす", meaning: "【尊敬】ご覧になる、見渡される", core: "サ行四段｜「見る」の最高尊敬語", origin: "「見そなふ（見て整える）」＋尊敬の「す」。主に帝や神仏が広く見渡してご覧になる場面で使われます。", art: "eye_care", ex: "帝、都のさまをみそなはす。", exJa: "帝が都の様子をご覧になる。" },
+      { id: 9, word: "しろしめす・知ろし召す", meaning: "【尊敬】ご存じである、お治めになる", core: "サ行四段｜「知る・治む」の尊敬語", origin: "「知る＋す＋召す」。帝や主君が「知っていらっしゃる」ほか、国を「お治めになる（統治する）」意味でも頻出です。", art: "eye_care", ex: "世の治め方をよくしろしめす。", exJa: "世の治め方をよくご存じである。" },
+      { id: 10, word: "おほとのごもる", meaning: "【尊敬】お休みになる", core: "ラ行四段｜「寝（ぬ）」の尊敬語", origin: "漢字で「大殿籠る」。貴人が寝所である大殿（御殿）にこもることから「お休みになる」の尊敬語になります。", art: "fence_peek", ex: "夜更けて、殿おほとのごもる。", exJa: "夜が更けて、殿がお休みになる。" },
+      { id: 11, word: "たまはす", meaning: "【尊敬】お与えになる・下さる", core: "サ行下二段｜「与ふ」の最高尊敬語", origin: "「給ふ」＋尊敬の「す」。帝や貴人が目下の者に褒美などを「お与えになる」本動詞として使われます。", art: "send_letter", ex: "帝、功ある者に禄をたまはす。", exJa: "帝が功績ある者にほうびをお与えになる。" },
+      { id: 12, word: "つかはす", meaning: "【尊敬】おやりになる・派遣なさる", core: "サ行四段｜「遣る」の尊敬語", origin: "「遣ふ（つかふ）」＋尊敬の「す」。使いの者や手紙を「派遣なさる・お送りになる」意味。普通の「行かせる」で使うこともあります。", art: "send_letter", ex: "急ぎの使ひを都へつかはす。", exJa: "急ぎの使いを都へ派遣なさる。" },
+      { id: 13, word: "あそばす", meaning: "【尊敬】なさる、演奏なさる・詠みなさる・狩りをなさる", core: "サ行四段｜「す・遊ぶ」の尊敬語", origin: "平安貴族の「遊び」＝管弦・和歌・書道・狩猟などの風流な行為。「〜なさる」と広く尊敬語として使われ、補助動詞にもなります。", art: "young_bamboo", ex: "帝、みづから笛をあそばす。", exJa: "帝がご自身で笛を演奏なさる。" },
+      { id: 14, word: "聞こし召す", meaning: "【尊敬】お聞きになる、召し上がる・お飲みになる、お治めになる", core: "サ行四段｜「聞く・食ふ・飲む」の尊敬語", origin: "「聞く＋す＋召す」。本来は「お聞きになる」ですが、口に取り入れる動作にも広がり「召し上がる・お飲みになる」の意味でも超頻出です。", art: "call_love", ex: "物も聞こし召さず、悩み給ふ。", exJa: "何も召し上がらず、ご病気になられる。" },
+      { id: 15, word: "たてまつらす", meaning: "【尊敬】お召しになる・お乗りになる（使役＋尊敬も）", core: "サ行下二段｜「奉る（尊敬）」の強調形", origin: "尊敬の「奉る（着る・乗る）」に尊敬の「す」がついた形。文脈によっては「差し上げさせる（謙譲＋使役）」になることもあるので主語を確認。", art: "accompany", ex: "御車を寄せてたてまつらす。", exJa: "お車を寄せてお乗せになる（お乗りになる）。" },
+      { id: 16, word: "おほせごと・御〜", meaning: "【尊敬】お言葉・ご命令（尊敬の接頭語）", core: "名詞・接頭語｜対象・所有物への敬意", origin: "「御（おほん・おん・み・ご）」は貴人の持ち物や動作につけて敬意を表します。「大御（おほみ）」は主に帝専用。", art: "send_letter", ex: "かしこきおほせごとを承る。", exJa: "おそれ多いご命令をお受けする。" },
+      { id: 17, word: "申す", meaning: "【謙譲】申し上げる、【謙譲補助】〜申し上げる", core: "サ行四段｜「言ふ」の謙譲語（受け手へ敬意）", origin: "話し相手（聞き手・受け手）を高めて「申し上げる」。動詞の下について「見申す＝拝見する」のように謙譲の補助動詞にもなります。", art: "call_love", ex: "殿の御前にて事の由を申す。", exJa: "殿のお前で事情を申し上げる。" },
+      { id: 18, word: "奏す", meaning: "【謙譲】（帝・上皇に）申し上げる、（音楽を）演奏する", core: "サ変｜「言ふ」の絶対敬語（対象は帝・上皇）", origin: "敬意の対象が「帝・上皇」に限定される絶対敬語！②の「音楽を奏でる（敬語ではない）」の意味と区別して覚えましょう。", art: "call_love", ex: "使ひ、帝に委細を奏す。", exJa: "使いの者が、帝に詳しい事情を申し上げる。" },
+      { id: 19, word: "啓す", meaning: "【謙譲】（中宮・東宮・皇后に）申し上げる", core: "サ変｜「言ふ」の絶対敬語（対象は中宮・東宮）", origin: "敬意の対象が「皇后・中宮・皇太子（東宮）」に限定される絶対敬語。「奏す＝帝」「啓す＝中宮・東宮」をペアで暗記！", art: "call_love", ex: "女房、中宮にこの由を啓す。", exJa: "女房が中宮にこの事情を申し上げる。" },
+      { id: 20, word: "承る", meaning: "【謙譲】お受けする・お聞きする、拝見する", core: "ラ行四段｜「受く・聞く」の謙譲語", origin: "「受け＋給はる」の約。上位者の言葉や命令をへりくだって「お聞きする・お受けする」意味になります。", art: "call_love", ex: "仰せの趣、確かに承りぬ。", exJa: "ご命令の趣旨をたしかにお聞きしました。" },
+      { id: 21, word: "参らす", meaning: "【謙譲】差し上げる、【謙譲補助】〜申し上げる", core: "サ行下二段｜「与ふ」の謙譲語", origin: "「参る＋す（使役）」から「差し上げる」へ。平安中期以降は「奉る」に代わって謙譲の補助動詞としても大活躍します。", art: "send_letter", ex: "姫君に美しき花を参らす。", exJa: "姫君に美しい花を差し上げる。" },
+      { id: 22, word: "聞こえさす", meaning: "【謙譲】申し上げる、【謙譲補助】〜申し上げる", core: "サ行下二段｜「言ふ」の最高謙譲語", origin: "謙譲語「聞こゆ」＋「さす」。「聞こゆ」よりもさらに敬意が高い謙譲語で、源氏物語などで貴人への敬意表現として頻出です。", art: "call_love", ex: "御文をたびたび聞こえさす。", exJa: "お手紙をたびたび差し上げ申し上げる。" },
+      { id: 23, word: "まうづ（詣づ）", meaning: "【謙譲】参上する・お参りする", core: "ダ行下二段｜「行く・来」の謙譲語", origin: "「参（まゐ）出づ」の約。貴人のもとや寺社へ「参上する・参詣する」意味。ごくまれに「差し上げる・召し上がる」もあります。", art: "accompany", ex: "初春に清水寺へまうづ。", exJa: "初春に清水寺へ参詣する。" },
+      { id: 24, word: "まかる（罷る）", meaning: "【謙譲】退出する・赴く・下る、【丁寧】出かけます・参ります", core: "ラ行四段｜「出づ・行く」の謙譲語（＋丁寧）", origin: "貴人の前や都から「退出する・地方へ下る」のが本義。「参る（近づく）」の逆方向の移動！会話では「参ります」の丁寧語にもなります。", art: "accompany", ex: "明日、東国へまかり下らむ。", exJa: "明日、東国へ下ってまいります。" },
+      { id: 25, word: "まかづ（罷づ）", meaning: "【謙譲】退出する・お暇する", core: "ダ行下二段｜「出づ」の謙譲語", origin: "「まかり出づ」の約。宮中や貴人の屋敷から「退出する・帰る」ことに特化した謙譲語です（対義語：参る・参上する）。", art: "accompany", ex: "夜更けて宮中よりまかづ。", exJa: "夜が更けて宮中から退出する。" },
+      { id: 26, word: "つかまつる（仕まつる）", meaning: "【謙譲】お仕え申し上げる、いたす・し申し上げる", core: "ラ行四段｜「仕ふ・す」の謙譲語", origin: "「仕へ奉る」の約。「お仕えする」ほか、貴人のために何かを「いたす・し申し上げる（和歌を詠む・演奏する等）」の謙譲語として超頻出。", art: "accompany", ex: "年ごろ誠を尽くしてつかまつる。", exJa: "長年、誠意を尽くしてお仕え申し上げる。" },
+      { id: 27, word: "給はる（賜はる）", meaning: "【謙譲】いただく・頂戴する、（まれに【尊敬】お与えになる）", core: "ラ行四段｜「受く・もらふ」の謙譲語", origin: "上位者から褒美や休暇を「いただく・頂戴する」謙譲語。「給ふ（与える）」の受け手側です。ごくまれに尊敬語「お与えになる」もあります。", art: "send_letter", ex: "主君より御衣をたまはる。", exJa: "主君からお着物をいただく。" },
+      { id: 28, word: "かしこまる", meaning: "【謙譲】恐縮する・お礼を申し上げる・謹慎する", core: "ラ行四段｜貴人に対する敬意・畏敬", origin: "上位者の前で身を小さくして「恐縮する・謹んでお礼を申し上げる」意。現代の「かしこまりました」の語源です。", art: "accompany", ex: "仰せを承りて深くかしこまる。", exJa: "ご命令をお受けして深く恐縮する。" },
+      { id: 29, word: "いたす（致す）", meaning: "【謙譲】いたす・し申し上げる", core: "サ行四段｜「す」の謙譲語", origin: "本来は「極みに至らせる・尽くす」の意から、中世以降に「す」の謙譲語（または丁寧語）として広く使われるようになりました。", art: "accompany", ex: "心を尽くして奉公をいたす。", exJa: "心を尽くして奉公いたします。" },
+      { id: 30, word: "はべり（侍り）", meaning: "【丁寧】あります・います・おります、【丁寧補助】〜です・〜ございます、【謙譲】お仕えする", core: "ラ変｜丁寧語（聞き手へ敬意）＋謙譲語", origin: "平安時代の代表的な丁寧語。会話文・手紙文で聞き手への敬意を表します。貴人のそばに「お仕えする・伺候する」ときは謙譲語！", art: "accompany", ex: "都に古き友のはべり。", exJa: "都に古い友人がおります。" },
+      { id: 31, word: "さぶらふ・さうらふ（候ふ）", meaning: "【丁寧】あります・います・おります、【丁寧補助】〜です・〜ございます、【謙譲】お仕えする", core: "ハ行四段｜丁寧語（聞き手へ敬意）＋謙譲語", origin: "「はべり」より敬意が高く、平安後期〜鎌倉時代に主流となった丁寧語（後の「候（そうろう）」）。「お仕えする」の謙譲語用法も重要！", art: "accompany", ex: "帝の御前に謹みてさぶらふ。", exJa: "帝のお前に謹んでお仕え申し上げる。" },
+      { id: 32, word: "やす・まゐらす（丁寧用法）", meaning: "【丁寧補助】〜ます・〜ございます（中世以降）", core: "丁寧の補助動詞｜聞き手への敬意", origin: "中世の説話・狂言などでは「参らす」が「〜ます」の丁寧語として使われることもあります。会話の相手が誰かを意識しましょう。", art: "call_love", ex: "これより語り参らせ候ふ。", exJa: "これからお話し申し上げます。" },
+      { id: 33, word: "給ふ（四段）", meaning: "【尊敬補助】〜なさる・お〜になる、【尊敬】お与えになる・下さる", core: "ハ行四段（は・ひ・ふ・ふ・へ・へ）｜尊敬語", origin: "古文敬語の最頻出語！四段活用の「給ふ」は100%尊敬語。活用語尾が「ひ・ふ・へ」なら四段か下二段か文脈と接続で必ず確認！", art: "accompany", ex: "母君、涙を拭ひ給ふ。", exJa: "母君が涙をお拭いになる。" },
+      { id: 34, word: "給ふ（下二段）", meaning: "【謙譲補助】〜ております・〜させていただきます", core: "ハ行下二段（へ・へ・ふ・ふる・ふれ・×）｜謙譲語（会話・手紙専用）", origin: "入試最頻出の識別ポイント！①会話・手紙文のみ②主語は一人称（私）③上に「思ふ・見る・聞く」などが来ることが多い。「給へ（未然・連用）」「給ふる（連体）」が目印！", art: "mirror_seen", ex: "いとあはれに思ひ給へらる。", exJa: "たいそうしみじみと思われております。" },
+      { id: 35, word: "奉る（謙譲 vs 尊敬）", meaning: "【謙譲】差し上げる、【謙譲補助】〜申し上げる、【尊敬】お召しになる・召し上がる・お乗りになる", core: "ラ行四段｜文脈で謙譲と尊敬が入れ替わる要注意語", origin: "「物＋を＋奉る」なら謙譲（差し上げる）。「衣・食事・車＋を＋奉る」で動作主が貴人なら尊敬（着る・食べる・乗る）！補助動詞は100%謙譲。", art: "send_letter", ex: "御車に奉りて出で給ふ。", exJa: "お車にお乗りになってお出かけになる。" },
+      { id: 36, word: "参る（謙譲 vs 尊敬）", meaning: "【謙譲】参上する・差し上げる、【尊敬】召し上がる・お飲みになる", core: "ラ行四段｜「行く・与ふ」の謙譲／「食ふ」の尊敬", origin: "基本は謙譲語「参上する・差し上げる」。ただし貴人が主語で飲食物を目的語にとると「召し上がる」の尊敬語に化けます！", art: "accompany", ex: "御湯など少し参り給ふ。", exJa: "お湯などを少しお飲みになる。" },
+      { id: 37, word: "召す", meaning: "【尊敬】お呼びになる、お取り寄せになる、お召しになる、お乗りになる、召し上がる", core: "サ行四段｜「呼ぶ・取る・着る・乗る・食ふ」の尊敬語", origin: "「目す（目をかける・手元に引き寄せる）」が原義。人なら「お呼びになる」、服なら「お召しになる」、車なら「お乗りになる」、食事なら「召し上がる」。", art: "eye_care", ex: "帝、名高き笛吹きを召し給ふ。", exJa: "帝が名高い笛吹きをお呼びになる。" },
+      { id: 38, word: "聞こゆ（謙譲 vs 通常語）", meaning: "【謙譲】申し上げる、【謙譲補助】〜申し上げる、（通常語：聞こえる・評判になる）", core: "ヤ行下二段｜「言ふ」の謙譲語（＋通常語）", origin: "音が自然に耳に入る通常語「聞こえる」と、敬語「申し上げる」の識別が超重要！人を目的語にとる・動詞の下につくときは謙譲語です。", art: "call_love", ex: "姫君に文を奉りて思ひを聞こゆ。", exJa: "姫君に手紙を差し上げて思いを申し上げる。" },
+      { id: 39, word: "す・さす・しむ（尊敬用法）", meaning: "【尊敬助動詞】〜なさる・お〜になる（下に尊敬語を伴うと最高敬語）", core: "助動詞｜下に「給ふ・おはします」等があれば尊敬！", origin: "単独では原則「使役」。下に「給ふ・おはす・御覧ず」などの尊敬語を伴う「せ給ふ・させ給ふ・しめ給ふ」の形で最高敬語（帝・后など）になります！", art: "accompany", ex: "帝、深く嘆かせ給ふ。", exJa: "帝は深くお嘆きになられる。" },
+      { id: 40, word: "る・らる（尊敬用法）", meaning: "【尊敬助動詞】〜なさる・お〜になる（受身・自発・可能と識別）", core: "助動詞｜主語が貴人なら「尊敬」を第一候補に", origin: "「受身・尊敬・自発・可能」の4意味。打消が下になく、主語が身分の高い人であれば尊敬語。「仰せらる」「思さる」など敬語動詞の下でも頻出。", art: "mirror_seen", ex: "大納言、いみじく喜ばれけり。", exJa: "大納言はたいそうお喜びになった。" },
+    ];
+
     const DECK_CONFIGS = {
       kobun: {
         key: "kobun",
@@ -1085,6 +1253,27 @@
             <option value="271-285">Unit 19（271〜285）</option>
             <option value="286-300">Unit 20（286〜300）</option>
             <option value="301-315">Unit 21（301〜315）</option>
+          </optgroup>
+        `
+      },
+      keigo: {
+        key: "keigo",
+        icon: "敬",
+        iconBg: "#6b3fa0",
+        title: "古文敬語40",
+        subtitle: "尊敬・謙譲・丁寧・識別（No.1〜40）",
+        wordLabel: "古文敬語",
+        meaningLabel: "敬語の種類・意味",
+        isEnglish: false,
+        storageKey: "keigo40_slide_v1",
+        words: KEIGO_WORDS,
+        rangeOptionsHtml: `
+          <option value="all">全範囲 (1〜40)</option>
+          <optgroup label="敬語の種類別">
+            <option value="1-16">尊敬語（1〜16）</option>
+            <option value="17-29">謙譲語（17〜29）</option>
+            <option value="30-32">丁寧語・謙譲併用（30〜32）</option>
+            <option value="33-40">超頻出・識別要注意（33〜40）</option>
           </optgroup>
         `
       },
@@ -1223,6 +1412,35 @@
       btnSpeakFront: document.getElementById("btn-speak-front"),
       tabStudy: document.getElementById("tab-study"),
       tabList: document.getElementById("tab-list"),
+      tabQuiz: document.getElementById("tab-quiz"),
+      viewQuiz: document.getElementById("view-quiz"),
+      quizModeBar: document.getElementById("quiz-mode-bar"),
+      quizProgressBar: document.getElementById("quiz-progress-bar"),
+      quizCounter: document.getElementById("quiz-counter"),
+      quizScorePill: document.getElementById("quiz-score-pill"),
+      quizCard: document.getElementById("quiz-card"),
+      quizQnum: document.getElementById("quiz-qnum"),
+      quizTypeBadge: document.getElementById("quiz-type-badge"),
+      quizPrompt: document.getElementById("quiz-prompt"),
+      quizSentence: document.getElementById("quiz-sentence"),
+      quizHint: document.getElementById("quiz-hint"),
+      quizChoices: document.getElementById("quiz-choices"),
+      quizDualWrap: document.getElementById("quiz-dual-wrap"),
+      quizVerbChoices: document.getElementById("quiz-verb-choices"),
+      quizPrepChoices: document.getElementById("quiz-prep-choices"),
+      btnQuizSubmitDual: document.getElementById("btn-quiz-submit-dual"),
+      quizCompleteTitle: document.getElementById("quiz-complete-title"),
+      quizFeedback: document.getElementById("quiz-feedback"),
+      quizFeedbackHead: document.getElementById("quiz-feedback-head"),
+      quizFeedbackTrans: document.getElementById("quiz-feedback-trans"),
+      quizFeedbackExplain: document.getElementById("quiz-feedback-explain"),
+      btnQuizNext: document.getElementById("btn-quiz-next"),
+      btnQuizShuffle: document.getElementById("btn-quiz-shuffle"),
+      quizComplete: document.getElementById("quiz-complete"),
+      quizResultSummary: document.getElementById("quiz-result-summary"),
+      quizMissedList: document.getElementById("quiz-missed-list"),
+      btnQuizRetryMissed: document.getElementById("btn-quiz-retry-missed"),
+      btnQuizRestart: document.getElementById("btn-quiz-restart"),
       viewHome: document.getElementById("view-home"),
       viewStudy: document.getElementById("view-study"),
       viewList: document.getElementById("view-list"),
@@ -1236,6 +1454,12 @@
       btnConfirmReset: document.getElementById("btn-confirm-reset"),
       btnSim1d: document.getElementById("btn-sim-1d"),
       btnSim3d: document.getElementById("btn-sim-3d"),
+      btnExportCode: document.getElementById("btn-export-code"),
+      btnExportFile: document.getElementById("btn-export-file"),
+      importCodeInput: document.getElementById("import-code-input"),
+      btnImportCode: document.getElementById("btn-import-code"),
+      btnImportFile: document.getElementById("btn-import-file"),
+      importFileInput: document.getElementById("import-file-input"),
 
       filterRange: document.getElementById("filter-range"),
       filterStatus: document.getElementById("filter-status"),
@@ -2208,6 +2432,364 @@
     }
 
 
+    // ==================== PRACTICE QUIZ ENGINE (古文敬語 ＆ 英語句動詞) ====================
+    const KEIGO_QUIZZES = [{"id": 1, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "帝、庭の桜を（　　　）。", "hint": "訳：帝が庭の桜をご覧になる。", "choices": ["御覧ず", "拝見す", "承る", "奉る"], "answer": 0, "trans": "帝が庭の桜をご覧になる。", "explain": "「見る」の尊敬語は「御覧ず」（サ変）。帝の動作なので尊敬語を選びます。", "wordId": 7}, {"id": 2, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "使ひ、帝に委細を（　　　）。", "hint": "訳：使いの者が、帝に詳しい事情を申し上げる。", "choices": ["奏す", "啓す", "仰す", "のたまふ"], "answer": 0, "trans": "使いの者が、帝に詳しい事情を申し上げる。", "explain": "帝・上皇に申し上げる絶対敬語は「奏す」。中宮・東宮なら「啓す」を使います。", "wordId": 18}, {"id": 3, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "女房、中宮にこの由を（　　　）。", "hint": "訳：女房が、中宮にこの事情を申し上げる。", "choices": ["啓す", "奏す", "聞こし召す", "しろしめす"], "answer": 0, "trans": "女房が、中宮にこの事情を申し上げる。", "explain": "中宮・皇后・東宮に申し上げる絶対敬語は「啓す」（サ変）です。", "wordId": 19}, {"id": 4, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "夜更けて、殿（　　　）。", "hint": "訳：夜が更けて、殿がお休みになる。", "choices": ["おほとのごもる", "まかづ", "さぶらふ", "かしこまる"], "answer": 0, "trans": "夜が更けて、殿がお休みになる。", "explain": "「寝（ぬ）」の尊敬語は「おほとのごもる（大殿籠る）」（ラ行四段）です。", "wordId": 10}, {"id": 5, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "帝、功ある者に禄を（　　　）。", "hint": "訳：帝が功績ある者にほうびをお与えになる。", "choices": ["たまはす", "たまはる", "奉る", "参らす"], "answer": 0, "trans": "帝が功績ある者にほうびをお与えになる。", "explain": "「お与えになる（尊敬）」は「たまはす」。「たまはる」は「いただく（謙譲）」なので逆向きです！", "wordId": 11}, {"id": 6, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "主君より美しき御衣を（　　　）。", "hint": "訳：主君から美しいお着物をいただく。", "choices": ["たまはる", "たまはす", "つかはす", "召す"], "answer": 0, "trans": "主君から美しいお着物をいただく。", "explain": "目上の人から「いただく・頂戴する」の謙譲語は「たまはる（賜はる）」（ラ行四段）です。", "wordId": 27}, {"id": 7, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "夜更けて宮中より（　　　）。", "hint": "訳：夜が更けて宮中から退出する。", "choices": ["まかづ", "まうづ", "おはす", "参る"], "answer": 0, "trans": "夜が更けて宮中から退出する。", "explain": "宮中や貴人のもとから「退出する」謙譲語は「まかづ（罷づ）」。「まうづ（詣づ）」は逆に「参上する」です。", "wordId": 25}, {"id": 8, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "帝、みづから笛を（　　　）。", "hint": "訳：帝がご自身で笛を演奏なさる。", "choices": ["あそばす", "つかまつる", "承る", "まかる"], "answer": 0, "trans": "帝がご自身で笛を演奏なさる。", "explain": "管弦の演奏・和歌・狩猟などを「なさる」の尊敬語は「あそばす」（サ行四段）です。", "wordId": 13}, {"id": 9, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "仰せの趣、確かに（　　　）ぬ。", "hint": "訳：ご命令の趣旨をたしかにお聞きしました。", "choices": ["承り", "聞こし召し", "しろしめし", "思し召し"], "answer": 0, "trans": "ご命令の趣旨をたしかにお聞きしました。", "explain": "「聞く・受ける」の謙譲語は「承る」。「聞こし召す」は「お聞きになる（尊敬）」です。", "wordId": 20}, {"id": 10, "type": "fill", "typeLabel": "短文穴埋め", "prompt": "現代語訳に合う敬語を（　）から選びなさい。", "sentence": "帝、深く嘆か（　　　）。", "hint": "訳：帝は深くお嘆きになられる。", "choices": ["せ給ふ", "奉る", "参らす", "はべり"], "answer": 0, "trans": "帝は深くお嘆きになられる。", "explain": "尊敬の助動詞「す」＋尊敬語「給ふ」の「せ給ふ」は、帝・后などに用いる最高敬語です。", "wordId": 39}, {"id": 11, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "御車に【奉り】て出で給ふ。", "hint": "", "choices": ["お乗りになって", "差し上げて", "お召しになって", "申し上げて"], "answer": 0, "trans": "お車にお乗りになってお出かけになる。", "explain": "「御車＋に＋奉る」で動作主が貴人のときは、尊敬語「お乗りになる」の意味になります。", "wordId": 35}, {"id": 12, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "御湯など少し【参り】給ふ。", "hint": "", "choices": ["お飲みになる", "参上なさる", "差し上げなさる", "お仕えになる"], "answer": 0, "trans": "お湯などを少しお飲みになる。", "explain": "貴人が主語で飲食物（御湯・御飯など）を目的語にとる「参る」は、尊敬語「召し上がる・お飲みになる」です。", "wordId": 36}, {"id": 13, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "物も【聞こし召さ】ず、悩み給ふ。", "hint": "", "choices": ["召し上がらず", "お聞きにならず", "お治めにならず", "申し上げず"], "answer": 0, "trans": "何も召し上がらず、ご病気になられる。", "explain": "「物も聞こし召さず」は定番フレーズ！飲食を表す尊敬語「召し上がる」の意味です。", "wordId": 14}, {"id": 14, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "帝、名高き笛吹きを【召し】給ふ。", "hint": "", "choices": ["お呼びになる", "お召しになる", "召し上がる", "お乗りになる"], "answer": 0, "trans": "帝が名高い笛吹きをお呼びになる。", "explain": "「召す」は目的語で意味が決まります。人なら「お呼びになる」、服なら「お召しになる」、食事なら「召し上がる」。", "wordId": 37}, {"id": 15, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "この国を久しく【しろしめし】けり。", "hint": "", "choices": ["お治めになった", "ご覧になった", "お聞きになった", "お休みになった"], "answer": 0, "trans": "この国を長い間お治めになった。", "explain": "「しろしめす」は「ご存じである」のほか、国や天下を目的語にとると「お治めになる（統治する）」の意味になります。", "wordId": 9}, {"id": 16, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "帝の御前に謹みて【さぶらふ】。", "hint": "", "choices": ["お仕え申し上げる", "あります・おります", "〜でございます", "退出する"], "answer": 0, "trans": "帝のお前に謹んでお仕え申し上げる。", "explain": "「御前にさぶらふ」のように貴人のそばに控える場面では、丁寧語ではなく謙譲語「お仕え申し上げる」になります。", "wordId": 31}, {"id": 17, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "都に古き友の【はべり】。", "hint": "", "choices": ["おります", "お仕えする", "いらっしゃる", "差し上げる"], "answer": 0, "trans": "都に古い友人がおります。", "explain": "「あり・居り」の丁寧語「はべり」は、会話・手紙文で「あります・います・おります」と訳します。", "wordId": 30}, {"id": 18, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "姫君に文を奉りて思ひを【聞こゆ】。", "hint": "", "choices": ["申し上げる", "聞こえる", "評判になる", "お聞きになる"], "answer": 0, "trans": "姫君に手紙を差し上げて思いを申し上げる。", "explain": "人（姫君）に向かって思いを伝える文脈の「聞こゆ」は、通常語ではなく謙譲語「申し上げる」です。", "wordId": 38}, {"id": 19, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "年ごろ誠を尽くして【つかまつる】。", "hint": "", "choices": ["お仕え申し上げる", "派遣なさる", "恐縮する", "お与えになる"], "answer": 0, "trans": "長年、誠意を尽くしてお仕え申し上げる。", "explain": "「つかまつる（仕まつる）」は「仕ふ・す」の謙譲語。「お仕え申し上げる」「いたす」と訳します。", "wordId": 26}, {"id": 20, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の敬語の文脈上の意味として最も適切なものを選びなさい。", "sentence": "明日、東国へ【まかり】下らむ。", "hint": "", "choices": ["退出して（参って）", "参上して", "いらっしゃって", "お聞きして"], "answer": 0, "trans": "明日、東国へ下ってまいります。", "explain": "「まかる」は都や貴人のもとを離れて「退出する・赴く」謙譲語、または「出かけます・参ります」の丁寧語です。", "wordId": 24}, {"id": 21, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の「給ふ」の種類と活用として正しいものを選びなさい。", "sentence": "「いとあはれに思ひ【給ふる】。」", "hint": "", "choices": ["謙譲語（ハ行下二段）", "尊敬語（ハ行四段）", "丁寧語（ハ行下二段）", "尊敬語（ハ行下二段）"], "answer": 0, "trans": "「たいそうしみじみと思っております。」", "explain": "「給ふる」は下二段活用の連体形！会話文＋一人称＋「思ふ」の下につく下二段の「給ふ」は100%謙譲語です。", "wordId": 34}, {"id": 22, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の「給ふ」の種類と活用として正しいものを選びなさい。", "sentence": "母君、涙を拭ひ【給ひ】けり。", "hint": "", "choices": ["尊敬語（ハ行四段）", "謙譲語（ハ行下二段）", "謙譲語（ハ行四段）", "丁寧語（ハ行四段）"], "answer": 0, "trans": "母君が涙をお拭いになった。", "explain": "連用形が「給ひ」ならハ行四段活用！四段活用の「給ふ」は100%尊敬語（〜なさる）です。", "wordId": 33}, {"id": 23, "type": "distinguish", "typeLabel": "敬意の方向", "prompt": "【　】内の敬語は、誰から誰への敬意か選びなさい。", "sentence": "（地の文）男、姫君を深く恋ひ【奉る】。", "hint": "", "choices": ["作者から姫君へ（謙譲）", "作者から男へ（尊敬）", "男から作者へ（丁寧）", "姫君から男へ（尊敬）"], "answer": 0, "trans": "男は、姫君を深くお慕い申し上げる。", "explain": "動詞の下につく補助動詞「奉る」は100%謙譲語！動作の受け手（目的語）である「姫君」への敬意です。", "wordId": 35}, {"id": 24, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の「せ」の文法的意味として正しいものを選びなさい。", "sentence": "帝、歌を詠ま【せ】給ふ。", "hint": "", "choices": ["尊敬（最高敬語）", "使役（〜させる）", "受身（〜られる）", "自発（自然と〜）"], "answer": 0, "trans": "帝が歌をお詠みになられる。", "explain": "「せ（させ）＋給ふ」で下に尊敬語が続き、誰かに命じた対象（〜に）がなければ、最高敬語の「尊敬」です。", "wordId": 39}, {"id": 25, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の語について正しい説明を選びなさい。", "sentence": "昔のこと、ふと【おぼゆ】。", "hint": "", "choices": ["敬語ではない（思われる・思い出される）", "「思ふ」の尊敬語（お思いになる）", "「思ふ」の謙譲語（お思い申し上げる）", "「言ふ」の謙譲語（申し上げる）"], "answer": 0, "trans": "昔のことがふと思い出される。", "explain": "超頻出トラップ！「おぼゆ」は敬語ではありません。「思ふ」の尊敬語は「思す（おぼす）・思し召す」です。", "wordId": 6}, {"id": 26, "type": "distinguish", "typeLabel": "敬意の方向", "prompt": "【　】内の敬語の種類と敬意の対象として正しいものを選びなさい。", "sentence": "（会話）翁「かぐや姫、ここにおはし【はべり】。」", "hint": "", "choices": ["丁寧語：翁から聞き手へ", "尊敬語：翁からかぐや姫へ", "謙譲語：翁からかぐや姫へ", "尊敬語：作者から翁へ"], "answer": 0, "trans": "翁「かぐや姫は、ここにいらっしゃいます。」", "explain": "「おはし（尊敬：かぐや姫へ）」＋「はべり（丁寧：聞き手へ）」。丁寧語はつねに話し手から聞き手への敬意です。", "wordId": 30}, {"id": 27, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の「奉る」の敬語の種類を選びなさい。", "sentence": "帝、美しき御衣を【奉る】。", "hint": "", "choices": ["尊敬語（お召しになる）", "謙譲語（差し上げる）", "丁寧語（〜でございます）", "敬語ではない"], "answer": 0, "trans": "帝が美しいお着物をお召しになる。", "explain": "「御衣（着物）を奉る」で動作主が帝（貴人）なので、尊敬語「お召しになる（着る）」です！", "wordId": 35}, {"id": 28, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の「奏す」の文脈上の用法として正しいものを選びなさい。", "sentence": "月夜に笛を【奏し】て遊ぶ。", "hint": "", "choices": ["敬語ではない（演奏する）", "謙譲語（帝に申し上げる）", "尊敬語（演奏なさる）", "謙譲語（中宮に申し上げる）"], "answer": 0, "trans": "月夜に笛を演奏して楽しむ。", "explain": "楽器（笛・琴など）を目的語にとる「奏す」は、敬語ではなく通常の動詞「演奏する・奏でる」です。", "wordId": 18}, {"id": 29, "type": "distinguish", "typeLabel": "敬語識別", "prompt": "【　】内の「れ」の文法的意味として最も適切なものを選びなさい。", "sentence": "大納言、いみじく喜ば【れ】けり。", "hint": "", "choices": ["尊敬（お喜びになった）", "受身（喜ばれた）", "可能（喜ぶことができた）", "自発（自然と喜ばれた）"], "answer": 0, "trans": "大納言はたいそうお喜びになった。", "explain": "主語が高貴な人物（大納言）で、下に打消がなく、自然な動作を表す「る・らる」は「尊敬」と判断します。", "wordId": 40}, {"id": 30, "type": "distinguish", "typeLabel": "敬意の方向", "prompt": "【　】内の敬語は、誰から誰への敬意か選びなさい。", "sentence": "（地の文）使ひ、主君より禄を【給はり】けり。", "hint": "", "choices": ["作者から主君へ（謙譲）", "作者から使ひへ（尊敬）", "主君から使ひへ（尊敬）", "使ひから作者へ（丁寧）"], "answer": 0, "trans": "使いの者は、主君からほうびをいただいた。", "explain": "「給はる（いただく）」は謙譲語。使いの者を低め、ほうびをくれた相手（主君）を高める敬意です。", "wordId": 27}];
+    const PHRASAL_QUIZZES = [{"id": 101, "wordId": 1, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "She will [V] [P] the project.", "hint": "訳：彼女がそのプロジェクトを引き継ぐ予定だ。", "verbChoices": ["take", "put", "turn", "bring"], "prepChoices": ["over", "off", "down", "out"], "answerVerb": "take", "answerPrep": "over", "trans": "彼女がそのプロジェクトを引き継ぐ予定だ。", "explain": "take over＝引き継ぐ・乗っ取る。前の人から役目をすっぽり覆う（over）ように受け取る（take）イメージです。"}, {"id": 102, "wordId": 2, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "The plane [V] [P] on time.", "hint": "訳：飛行機は定刻通りに離陸した。", "verbChoices": ["took", "got", "went", "broke"], "prepChoices": ["off", "out", "over", "away"], "answerVerb": "took", "answerPrep": "off", "trans": "飛行機は定刻通りに離陸した。", "explain": "take off＝離陸する・脱ぐ・急成長する。地面からパッと離れる（off）イメージです。"}, {"id": 103, "wordId": 3, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "He [V] [P] painting last year.", "hint": "訳：彼は去年、絵画を始めた。", "verbChoices": ["took", "made", "gave", "set"], "prepChoices": ["up", "in", "on", "out"], "answerVerb": "took", "answerPrep": "up", "trans": "彼は去年、絵画を始めた。", "explain": "take up＝（趣味・仕事などを）始める、場所・時間を取る。新しいことを手に取り上げる（up）イメージです。"}, {"id": 104, "wordId": 11, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "It took months to [V] [P] the shock.", "hint": "訳：そのショックを乗り越えるのに何ヶ月もかかった。", "verbChoices": ["get", "take", "put", "turn"], "prepChoices": ["over", "off", "down", "out"], "answerVerb": "get", "answerPrep": "over", "trans": "そのショックを乗り越えるのに何ヶ月もかかった。", "explain": "get over＝（困難・病気・悲しみを）乗り越える。壁を越えて向こう側（over）へ行くイメージです。"}, {"id": 105, "wordId": 13, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "I want to [V] [P] this old sofa.", "hint": "訳：この古いソファを処分したい。", "verbChoices": ["get", "take", "put", "run"], "prepChoices": ["rid of", "out of", "up with", "down to"], "answerVerb": "get", "answerPrep": "rid of", "trans": "この古いソファを処分したい。", "explain": "get rid of＝〜を取り除く・処分する。不要なものから解放される頻出イディオムです。"}, {"id": 106, "wordId": 21, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "They decided to [V] [P] the meeting.", "hint": "訳：彼らはその会議を延期することに決めた。", "verbChoices": ["put", "call", "turn", "give"], "prepChoices": ["off", "out", "down", "up"], "answerVerb": "put", "answerPrep": "off", "trans": "彼らはその会議を延期することに決めた。", "explain": "put off＝延期する（＝postpone）。ちなみに call off は「中止する（＝cancel）」なので区別しよう！"}, {"id": 107, "wordId": 22, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "I can't [V] [P] the noise anymore.", "hint": "訳：もうこれ以上その騒音に我慢できない。", "verbChoices": ["put", "keep", "come", "make"], "prepChoices": ["up with", "down on", "out of", "up for"], "answerVerb": "put", "answerPrep": "up with", "trans": "もうこれ以上その騒音に我慢できない。", "explain": "put up with＝〜を我慢する・耐える（＝tolerate）。重荷を持ち上げて（up）抱え込むイメージです。"}, {"id": 108, "wordId": 31, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "He [V] [P] the job offer.", "hint": "訳：彼はその仕事の申し出を断った。", "verbChoices": ["turned", "took", "broke", "gave"], "prepChoices": ["down", "out", "up", "over"], "answerVerb": "turned", "answerPrep": "down", "trans": "彼はその仕事の申し出を断った。", "explain": "turn down＝（申し出・依頼を）断る、音量を下げる（＝refuse）。下に向けて却下するイメージです。"}, {"id": 109, "wordId": 32, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "The rumor [V] [P] to be true.", "hint": "訳：その噂は本当だと判明した。", "verbChoices": ["turned", "came", "made", "worked"], "prepChoices": ["out", "up", "off", "into"], "answerVerb": "turned", "answerPrep": "out", "trans": "その噂は本当だと判明した。", "explain": "turn out (to be)＝〜だと判明する・結果的に〜になる。裏返して中身が外（out）に現れるイメージです。"}, {"id": 110, "wordId": 42, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "I'll [V] [P] the lost time.", "hint": "訳：失った時間を取り戻してみせる。", "verbChoices": ["make", "put", "come", "keep"], "prepChoices": ["up for", "up with", "out of", "down on"], "answerVerb": "make", "answerPrep": "up for", "trans": "失った時間を取り戻してみせる。", "explain": "make up for＝（損失・遅れを）埋め合わせる・補う（＝compensate for）。"}, {"id": 111, "wordId": 48, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "The flowers [V] [P] a sweet scent.", "hint": "訳：その花々は甘い香りを放っている。", "verbChoices": ["give", "take", "put", "go"], "prepChoices": ["off", "in", "up", "away"], "answerVerb": "give", "answerPrep": "off", "trans": "その花々は甘い香りを放っている。", "explain": "give off＝（光・熱・匂い・ガスを）発する・放つ（＝emit）。"}, {"id": 112, "wordId": 56, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "The policy [V] [P] major changes.", "hint": "訳：その政策は大きな変化をもたらした。", "verbChoices": ["brought", "came", "turned", "carried"], "prepChoices": ["about", "out", "up", "down"], "answerVerb": "brought", "answerPrep": "about", "trans": "その政策は大きな変化をもたらした。", "explain": "bring about＝（結果・変化を）引き起こす・もたらす（＝cause）。自動詞ペアの come about（起こる）も重要！"}, {"id": 113, "wordId": 72, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "She [V] [P] a brilliant plan.", "hint": "訳：彼女は素晴らしい計画を思いついた。", "verbChoices": ["came", "kept", "put", "caught"], "prepChoices": ["up with", "across", "out of", "down to"], "answerVerb": "came", "answerPrep": "up with", "trans": "彼女は素晴らしい計画を思いついた。", "explain": "come up with＝（考え・計画・解決策を）思いつく。頭の中から新しい案を持って上がってくるイメージ。"}, {"id": 114, "wordId": 87, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "We [V] [P] milk this morning.", "hint": "訳：今朝、牛乳を切らしてしまった。", "verbChoices": ["ran", "went", "got", "gave"], "prepChoices": ["out of", "into", "over", "away with"], "answerVerb": "ran", "answerPrep": "out of", "trans": "今朝、牛乳を切らしてしまった。", "explain": "run out of＝〜を使い果たす・切らす。主語に「人（We）」をとるのがポイントです。"}, {"id": 115, "wordId": 91, "type": "fill2", "typeLabel": "動詞＋前置詞", "prompt": "日本語訳に合う「動詞」と「前置詞・副詞」をそれぞれ選びなさい。", "sentence": "They [V] [P] the game due to rain.", "hint": "訳：雨のため試合を中止した。", "verbChoices": ["called", "put", "turned", "broke"], "prepChoices": ["off", "for", "out", "down"], "answerVerb": "called", "answerPrep": "off", "trans": "雨のため試合を中止した。", "explain": "call off＝中止する・取り消す（＝cancel）。put off（延期する）との違いに注意！"}, {"id": 116, "wordId": 5, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "I couldn't 【take】 it all 【in】 at once.", "hint": "", "choices": ["理解する", "引き継ぐ", "脱ぐ", "書き留める"], "answer": 0, "trans": "それを一度にすべて理解することができなかった。", "explain": "take in＝理解する、だます、泊める。頭の中に取り込むイメージから「理解する」になります。"}, {"id": 117, "wordId": 4, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "She 【takes after】 her mother.", "hint": "", "choices": ["〜に似ている", "〜の世話をする", "〜を追いかける", "〜を引き受ける"], "answer": 0, "trans": "彼女は母親に似ている。", "explain": "take after＝（親などに）似ている。look after（世話をする）と混同しやすいので要注意！"}, {"id": 118, "wordId": 14, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "He 【got】 his message 【across】 clearly.", "hint": "", "choices": ["伝える・理解させる", "乗り越える", "取り除く", "切り抜ける"], "answer": 0, "trans": "彼は自分のメッセージを明確に伝えた。", "explain": "get across＝（考え・意図を）伝える。相手の心まで橋渡し（across）して届けるイメージです。"}, {"id": 119, "wordId": 18, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "Let's 【get down to】 business.", "hint": "", "choices": ["本腰を入れて取りかかる", "なんとかやっていく", "〜から抜け出す", "〜に慣れる"], "answer": 0, "trans": "本腰を入れて本題に取りかかろう。", "explain": "get down to＋名詞/-ing＝（仕事・勉強に）本腰を入れて取りかかる。"}, {"id": 120, "wordId": 26, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "【Put aside】 some money each month.", "hint": "", "choices": ["貯蓄する・取っておく", "提出する", "延期する", "組み立てる"], "answer": 0, "trans": "毎月少しずつお金を貯蓄しなさい。", "explain": "put aside＝脇に置く、貯蓄する・取っておく。"}, {"id": 121, "wordId": 33, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "My lost keys finally 【turned up】.", "hint": "", "choices": ["見つかった・現れた", "判明した", "断られた", "裏返った"], "answer": 0, "trans": "なくした鍵がついに見つかった。", "explain": "turn up＝現れる・見つかる（＝appear）、音量を上げる。"}, {"id": 122, "wordId": 43, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "I couldn't 【make out】 his handwriting.", "hint": "", "choices": ["判読する・理解する", "でっち上げる", "仲直りする", "埋め合わせる"], "answer": 0, "trans": "彼の手書き文字が判読できなかった。", "explain": "make out＝（かすかな文字や意味を）判読する・見分ける・理解する。"}, {"id": 123, "wordId": 47, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "He finally 【gave in】 to their demands.", "hint": "", "choices": ["屈服する・降参する", "あきらめる", "ただであげる", "使い果たす"], "answer": 0, "trans": "彼はついに彼らの要求に屈した。", "explain": "give in (to)＝屈服する・譲歩する（＝yield / surrender）。"}, {"id": 124, "wordId": 51, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "My car 【broke down】 on the highway.", "hint": "", "choices": ["故障した", "勃発した", "侵入した", "突破した"], "answer": 0, "trans": "高速道路で車が故障した。", "explain": "break down＝故障する、泣き崩れる、分解する、交渉が決裂する。"}, {"id": 125, "wordId": 57, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "She was 【brought up】 in Kyoto.", "hint": "", "choices": ["育てられた", "引き起こされた", "思い出させた", "引き下げられた"], "answer": 0, "trans": "彼女は京都で育てられた。", "explain": "bring up＝（子どもを）育てる（＝raise）、（話題を）持ち出す。"}, {"id": 126, "wordId": 65, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "Police are 【looking into】 the cause.", "hint": "", "choices": ["調査している", "見下している", "楽しみにしている", "振り返っている"], "answer": 0, "trans": "警察はその原因を調査している。", "explain": "look into＝〜を調査する（＝investigate）。内部まで覗き込むイメージです。"}, {"id": 127, "wordId": 71, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "I 【came across】 an old photo in the drawer.", "hint": "", "choices": ["偶然見つけた", "思いついた", "出版された", "正気に戻った"], "answer": 0, "trans": "引き出しの中で古い写真を偶然見つけた。", "explain": "come across＝偶然出会う・偶然見つける（＝run into）。"}, {"id": 128, "wordId": 76, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "He 【went through】 a very hard time.", "hint": "", "choices": ["経験した・くぐり抜けた", "復習した", "〜なしで済ませた", "鳴った"], "answer": 0, "trans": "彼はとてもつらい時期を経験した。", "explain": "go through＝（困難・手続きを）経験する・通り抜ける（＝experience）。"}, {"id": 129, "wordId": 81, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "It's hard to 【keep up with】 the latest news.", "hint": "", "choices": ["〜に遅れずについていく", "〜を我慢する", "〜を思いつく", "〜を控える"], "answer": 0, "trans": "最新ニュースに遅れずについていくのは大変だ。", "explain": "keep up with＝〜に遅れずについていく。"}, {"id": 130, "wordId": 93, "type": "meaning", "typeLabel": "意味選択", "prompt": "【　】内の句動詞の意味として最も適切なものを選びなさい。", "sentence": "They 【carried out】 a large-scale survey.", "hint": "", "choices": ["実行した・実施した", "中止した", "指摘した", "解決した"], "answer": 0, "trans": "彼らは大規模な調査を実施した。", "explain": "carry out＝（計画・実験・調査を）実行する・遂行する（＝conduct / execute）。"}];
+
+    const QUIZ_DECK_META = {
+      keigo: {
+        title: "古文敬語演習",
+        accent: "#6b3fa0",
+        accentHover: "#583286",
+        softBg: "bg-purple-100 text-purple-800",
+        questions: KEIGO_QUIZZES,
+        modes: [
+          { id: "all", label: "すべて (30)" },
+          { id: "fill", label: "短文穴埋め (10)" },
+          { id: "meaning", label: "意味選択 (10)" },
+          { id: "distinguish", label: "識別・敬意 (10)" }
+        ]
+      },
+      phrasal: {
+        title: "英語句動詞演習",
+        accent: "#1d4e5f",
+        accentHover: "#163d4a",
+        softBg: "bg-teal-100 text-teal-800",
+        questions: PHRASAL_QUIZZES,
+        modes: [
+          { id: "all", label: "すべて (30)" },
+          { id: "fill2", label: "動詞＋前置詞 穴埋め (15)" },
+          { id: "meaning", label: "意味選択 (15)" }
+        ]
+      }
+    };
+
+    const quizState = {
+      deckKey: "keigo",
+      mode: "all",
+      queue: [],
+      index: 0,
+      score: 0,
+      answered: false,
+      currentChoices: [],
+      verbChoices: [],
+      prepChoices: [],
+      selectedVerb: null,
+      selectedPrep: null,
+      missed: []
+    };
+
+    function getQuizMeta() {
+      return QUIZ_DECK_META[state.activeDeck] || QUIZ_DECK_META.keigo;
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(mode = "all", customQueue = null, doShuffle = false) {
+      const meta = getQuizMeta();
+      quizState.deckKey = state.activeDeck;
+      quizState.mode = mode;
+      let pool = customQueue
+        ? customQueue.slice()
+        : (mode === "all" ? meta.questions.slice() : meta.questions.filter((q) => q.type === mode));
+      if (doShuffle) pool = shuffleArr(pool);
+      quizState.queue = pool;
+      quizState.index = 0;
+      quizState.score = 0;
+      quizState.answered = false;
+      quizState.selectedVerb = null;
+      quizState.selectedPrep = null;
+      quizState.missed = [];
+      renderQuiz();
+    }
+
+    function formatQuizSentence(q) {
+      const accent = getQuizMeta().accent;
+      let html = escapeHtml(q.sentence);
+      if (q.type === "fill2") {
+        const vText = quizState.selectedVerb ? escapeHtml(quizState.selectedVerb) : "動詞";
+        const pText = quizState.selectedPrep ? escapeHtml(quizState.selectedPrep) : "前置詞";
+        const vCls = quizState.selectedVerb
+          ? "inline-block px-2.5 py-0.5 mx-0.5 rounded-lg border-2 border-[#1d4e5f] bg-[#1d4e5f] text-white font-sans text-sm font-extrabold align-middle"
+          : "inline-block px-2.5 py-0.5 mx-0.5 rounded-lg border-2 border-dashed border-[#1d4e5f]/60 bg-white text-[#1d4e5f]/70 font-sans text-xs font-bold align-middle";
+        const pCls = quizState.selectedPrep
+          ? "inline-block px-2.5 py-0.5 mx-0.5 rounded-lg border-2 border-[#1d4e5f] bg-[#1d4e5f] text-white font-sans text-sm font-extrabold align-middle"
+          : "inline-block px-2.5 py-0.5 mx-0.5 rounded-lg border-2 border-dashed border-[#1d4e5f]/60 bg-white text-[#1d4e5f]/70 font-sans text-xs font-bold align-middle";
+        html = html.replace("[V]", `<span class="${vCls}">${vText}</span>`);
+        html = html.replace("[P]", `<span class="${pCls}">${pText}</span>`);
+        return html;
+      }
+      html = html.replace(/（　　　）/g, `<span class="inline-block px-3 py-0.5 mx-0.5 rounded-lg border-2 border-dashed bg-white font-sans text-sm align-middle" style="border-color: ${accent}99; color: ${accent};">　？　</span>`);
+      html = html.replace(/【([^】]+)】/g, '<span class="px-1.5 py-0.5 mx-0.5 rounded-md bg-rose-100 text-[#c84b31] underline decoration-[#c84b31]/60 underline-offset-4">$1</span>');
+      return html;
+    }
+
+    function updateDualChoiceStyles() {
+      const q = quizState.queue[quizState.index];
+      if (!q || q.type !== "fill2") return;
+
+      el.quizSentence.innerHTML = formatQuizSentence(q);
+
+      el.quizVerbChoices.querySelectorAll("[data-verb-val]").forEach((btn) => {
+        const val = btn.getAttribute("data-verb-val");
+        const active = quizState.selectedVerb === val;
+        btn.className = active
+          ? "py-2.5 px-3 rounded-xl border-2 border-[#1d4e5f] bg-[#1d4e5f] text-white text-sm font-extrabold shadow-xs transition-all"
+          : "py-2.5 px-3 rounded-xl border border-slate-300/80 bg-white hover:border-[#1d4e5f] text-slate-800 text-sm font-bold transition-all active:scale-[0.98]";
+      });
+
+      el.quizPrepChoices.querySelectorAll("[data-prep-val]").forEach((btn) => {
+        const val = btn.getAttribute("data-prep-val");
+        const active = quizState.selectedPrep === val;
+        btn.className = active
+          ? "py-2.5 px-3 rounded-xl border-2 border-[#1d4e5f] bg-[#1d4e5f] text-white text-sm font-extrabold shadow-xs transition-all"
+          : "py-2.5 px-3 rounded-xl border border-slate-300/80 bg-white hover:border-[#1d4e5f] text-slate-800 text-sm font-bold transition-all active:scale-[0.98]";
+      });
+
+      const ready = !!(quizState.selectedVerb && quizState.selectedPrep);
+      el.btnQuizSubmitDual.disabled = !ready;
+      if (ready) {
+        el.btnQuizSubmitDual.className = "w-full py-2.5 px-4 rounded-xl bg-[#1d4e5f] hover:bg-[#163d4a] text-white text-sm font-extrabold shadow-xs transition-all active:scale-[0.98]";
+        el.btnQuizSubmitDual.textContent = `「${quizState.selectedVerb} ${quizState.selectedPrep}」で回答する`;
+      } else {
+        el.btnQuizSubmitDual.className = "w-full py-2.5 px-4 rounded-xl bg-slate-200 text-slate-400 text-sm font-extrabold transition-all";
+        el.btnQuizSubmitDual.textContent = "動詞と前置詞を選んで回答する";
+      }
+    }
+
+    function renderQuiz() {
+      const meta = getQuizMeta();
+      const isEng = state.activeDeck === "phrasal";
+
+      // Render mode pills for active deck
+      el.quizModeBar.innerHTML = meta.modes.map((m) => {
+        const active = m.id === quizState.mode;
+        return `<button type="button" data-quiz-mode="${m.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-all shrink-0 ${active ? "text-white shadow-xs" : "bg-white text-slate-600 border-slate-300/80"}" style="${active ? `background-color: ${meta.accent}; border-color: ${meta.accent};` : ""}">${m.label}</button>`;
+      }).join("");
+
+      el.quizProgressBar.style.backgroundColor = meta.accent;
+      el.quizQnum.style.backgroundColor = meta.accent;
+      el.btnQuizNext.style.backgroundColor = meta.accent;
+      el.btnQuizRestart.style.backgroundColor = meta.accent;
+      el.quizCompleteTitle.textContent = `${meta.title} お疲れさまでした！`;
+
+      const total = quizState.queue.length;
+      el.quizScorePill.textContent = `正解 ${quizState.score}`;
+
+      if (total === 0 || quizState.index >= total) {
+        el.quizCard.classList.add("hidden");
+        el.quizComplete.classList.remove("hidden");
+        el.quizProgressBar.style.width = "100%";
+        el.quizCounter.textContent = `${total} / ${total}`;
+        const pct = total > 0 ? Math.round((quizState.score / total) * 100) : 0;
+        el.quizResultSummary.style.color = meta.accent;
+        el.quizResultSummary.textContent = `${quizState.score} / ${total} 問正解（正答率 ${pct}%）`;
+
+        if (quizState.missed.length > 0) {
+          el.btnQuizRetryMissed.classList.remove("hidden");
+          el.quizMissedList.classList.remove("hidden");
+          el.quizMissedList.innerHTML = quizState.missed.map((q) => {
+            const correctStr = q.type === "fill2" ? `${q.answerVerb} ${q.answerPrep}` : q.choices[q.answer];
+            return `
+              <div class="rounded-xl bg-[#f7f4ee] px-3 py-2.5 border border-slate-900/8">
+                <div class="${isEng ? "font-sans" : "font-mincho"} text-xs font-bold text-slate-900">${escapeHtml(q.sentence.replace("[V] [P]", "_____"))}</div>
+                <div class="text-[11px] font-bold mt-0.5" style="color: ${meta.accent};">正解：${escapeHtml(correctStr)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(q.explain)}</div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          el.btnQuizRetryMissed.classList.add("hidden");
+          el.quizMissedList.classList.add("hidden");
+        }
+        lucide.createIcons();
+        return;
+      }
+
+      el.quizCard.classList.remove("hidden");
+      el.quizComplete.classList.add("hidden");
+
+      const q = quizState.queue[quizState.index];
+      const pct = Math.round((quizState.index / total) * 100);
+      el.quizProgressBar.style.width = `${pct}%`;
+      el.quizCounter.textContent = `${quizState.index + 1} / ${total}`;
+      el.quizQnum.textContent = `Q${quizState.index + 1}`;
+      el.quizTypeBadge.textContent = q.typeLabel;
+      el.quizTypeBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${meta.softBg}`;
+      el.quizPrompt.textContent = q.prompt;
+      el.quizSentence.className = isEng
+        ? "font-sans text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed"
+        : "font-mincho text-lg sm:text-xl font-bold text-slate-900 leading-relaxed";
+
+      if (q.hint) {
+        el.quizHint.textContent = q.hint;
+        el.quizHint.classList.remove("hidden");
+      } else {
+        el.quizHint.classList.add("hidden");
+      }
+
+      if (!quizState.answered) {
+        el.quizFeedback.classList.add("hidden");
+        quizState.selectedVerb = null;
+        quizState.selectedPrep = null;
+        if (q.type === "fill2") {
+          quizState.verbChoices = shuffleArr(q.verbChoices);
+          quizState.prepChoices = shuffleArr(q.prepChoices);
+        } else {
+          const indexed = q.choices.map((text, origIdx) => ({ text, isCorrect: origIdx === q.answer }));
+          quizState.currentChoices = shuffleArr(indexed);
+        }
+      }
+
+      el.quizSentence.innerHTML = formatQuizSentence(q);
+
+      if (q.type === "fill2") {
+        el.quizChoices.classList.add("hidden");
+        el.quizDualWrap.classList.remove("hidden");
+        el.btnQuizSubmitDual.classList.remove("hidden");
+
+        el.quizVerbChoices.innerHTML = quizState.verbChoices.map((v) =>
+          `<button type="button" data-verb-val="${escapeHtml(v)}">${escapeHtml(v)}</button>`
+        ).join("");
+        el.quizPrepChoices.innerHTML = quizState.prepChoices.map((p) =>
+          `<button type="button" data-prep-val="${escapeHtml(p)}">${escapeHtml(p)}</button>`
+        ).join("");
+        updateDualChoiceStyles();
+      } else {
+        el.quizDualWrap.classList.add("hidden");
+        el.quizChoices.classList.remove("hidden");
+        const labels = ["A", "B", "C", "D"];
+        el.quizChoices.innerHTML = quizState.currentChoices.map((ch, i) => `
+          <button type="button" data-quiz-choice="${i}" class="w-full text-left px-4 py-3 rounded-2xl border border-slate-300/80 bg-white hover:border-slate-500 hover:bg-slate-50/70 text-sm font-bold text-slate-800 transition-all active:scale-[0.99] flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${labels[i]}</span>
+            <span class="flex-1">${escapeHtml(ch.text)}</span>
+          </button>
+        `).join("");
+      }
+
+      lucide.createIcons();
+    }
+
+    function applyQuizMastery(q, isCorrect) {
+      if (!q.wordId) return "";
+      const prevRec = state.records[q.wordId];
+      const curLv = prevRec ? prevRec.level : 0;
+      const newLv = getNextLevel(curLv, isCorrect);
+      const now = Date.now();
+      state.records[q.wordId] = {
+        level: newLv,
+        lastReviewedAt: now,
+        nextReviewAt: now + LEVEL_META[newLv].intervalDays * DAY_MS
+      };
+      saveStorage();
+      updateHeaderAndSummary();
+      const linkedWord = getActiveWords().find((w) => w.id === q.wordId);
+      const wName = linkedWord ? linkedWord.word.split("（")[0] : "";
+      return `　【${wName}】Lv.${curLv} → Lv.${newLv}`;
+    }
+
+    function showQuizFeedback(q, isCorrect, correctLabel, masteryNote) {
+      el.quizFeedback.classList.remove("hidden");
+      if (isCorrect) {
+        el.quizFeedback.className = "rounded-2xl p-3.5 border border-emerald-200 bg-emerald-50/70 text-left";
+        el.quizFeedbackHead.className = "text-sm font-extrabold text-emerald-800 mb-1.5";
+        el.quizFeedbackHead.textContent = `⭕ 正解！${masteryNote}`;
+      } else {
+        el.quizFeedback.className = "rounded-2xl p-3.5 border border-rose-200 bg-rose-50/70 text-left";
+        el.quizFeedbackHead.className = "text-sm font-extrabold text-rose-700 mb-1.5";
+        el.quizFeedbackHead.textContent = `✕ 不正解（正解：${correctLabel}）${masteryNote}`;
+      }
+      el.quizFeedbackTrans.textContent = state.activeDeck === "phrasal" ? `訳：${q.trans}` : `現代語訳：${q.trans}`;
+      el.quizFeedbackExplain.textContent = q.explain;
+      el.btnQuizNext.querySelector("span").textContent = quizState.index + 1 >= quizState.queue.length ? "結果を見る" : "次の問題へ";
+      lucide.createIcons();
+    }
+
+    function answerQuizSingle(choiceIdx) {
+      if (quizState.answered || quizState.index >= quizState.queue.length) return;
+      quizState.answered = true;
+      const q = quizState.queue[quizState.index];
+      const chosen = quizState.currentChoices[choiceIdx];
+      const isCorrect = !!(chosen && chosen.isCorrect);
+
+      if (isCorrect) quizState.score++;
+      else quizState.missed.push(q);
+      el.quizScorePill.textContent = `正解 ${quizState.score}`;
+
+      const masteryNote = applyQuizMastery(q, isCorrect);
+
+      el.quizChoices.querySelectorAll("[data-quiz-choice]").forEach((btn, i) => {
+        const ch = quizState.currentChoices[i];
+        btn.disabled = true;
+        if (ch.isCorrect) {
+          btn.className = "w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-sm font-extrabold text-emerald-900 flex items-center gap-3";
+        } else if (i === choiceIdx) {
+          btn.className = "w-full text-left px-4 py-3 rounded-2xl border-2 border-rose-500 bg-rose-50 text-sm font-bold text-rose-800 flex items-center gap-3";
+        } else {
+          btn.className = "w-full text-left px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm font-semibold text-slate-400 flex items-center gap-3";
+        }
+      });
+
+      showQuizFeedback(q, isCorrect, q.choices[q.answer], masteryNote);
+    }
+
+    function submitQuizDual() {
+      if (quizState.answered || quizState.index >= quizState.queue.length) return;
+      if (!quizState.selectedVerb || !quizState.selectedPrep) return;
+      quizState.answered = true;
+      const q = quizState.queue[quizState.index];
+      const verbOk = quizState.selectedVerb === q.answerVerb;
+      const prepOk = quizState.selectedPrep === q.answerPrep;
+      const isCorrect = verbOk && prepOk;
+
+      if (isCorrect) quizState.score++;
+      else quizState.missed.push(q);
+      el.quizScorePill.textContent = `正解 ${quizState.score}`;
+
+      const masteryNote = applyQuizMastery(q, isCorrect);
+
+      el.quizVerbChoices.querySelectorAll("[data-verb-val]").forEach((btn) => {
+        const val = btn.getAttribute("data-verb-val");
+        btn.disabled = true;
+        if (val === q.answerVerb) {
+          btn.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-sm font-extrabold";
+        } else if (val === quizState.selectedVerb) {
+          btn.className = "py-2.5 px-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 text-sm font-bold";
+        } else {
+          btn.className = "py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 text-sm font-semibold";
+        }
+      });
+
+      el.quizPrepChoices.querySelectorAll("[data-prep-val]").forEach((btn) => {
+        const val = btn.getAttribute("data-prep-val");
+        btn.disabled = true;
+        if (val === q.answerPrep) {
+          btn.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-sm font-extrabold";
+        } else if (val === quizState.selectedPrep) {
+          btn.className = "py-2.5 px-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 text-sm font-bold";
+        } else {
+          btn.className = "py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 text-sm font-semibold";
+        }
+      });
+
+      el.btnQuizSubmitDual.classList.add("hidden");
+      showQuizFeedback(q, isCorrect, `${q.answerVerb} ${q.answerPrep}`, masteryNote);
+    }
+
+    function nextQuizQuestion() {
+      if (!quizState.answered) return;
+      quizState.index++;
+      quizState.answered = false;
+      renderQuiz();
+    }
+
     function renderHome() {
       const keys = Object.keys(DECK_CONFIGS);
 
@@ -2246,11 +2828,15 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center gap-2 pt-1">
-              <button type="button" data-open-deck="${key}" data-open-view="study" class="flex-1 py-2.5 px-4 rounded-xl text-white text-sm font-bold transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 shadow-xs" style="background-color: ${cfg.iconBg};">
+              <button type="button" data-open-deck="${key}" data-open-view="study" class="flex-1 py-2.5 px-3 rounded-xl text-white text-sm font-bold transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 shadow-xs" style="background-color: ${cfg.iconBg};">
                 <i data-lucide="layers" class="w-4 h-4"></i>
-                <span>カードで学習</span>
+                <span>カード</span>
               </button>
-              <button type="button" data-open-deck="${key}" data-open-view="list" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-sm font-bold transition-colors flex items-center justify-center gap-1">
+              ${QUIZ_DECK_META[key] ? `<button type="button" data-open-deck="${key}" data-open-view="quiz" class="py-2.5 px-3 rounded-xl ${key === "keigo" ? "bg-purple-100 hover:bg-purple-200/80 text-[#6b3fa0]" : "bg-teal-100 hover:bg-teal-200/80 text-[#1d4e5f]"} text-sm font-bold transition-colors flex items-center justify-center gap-1">
+                <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                <span>演習</span>
+              </button>` : ""}
+              <button type="button" data-open-deck="${key}" data-open-view="list" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-sm font-bold transition-colors flex items-center justify-center gap-1">
                 <i data-lucide="list" class="w-4 h-4"></i>
                 <span>一覧</span>
               </button>
@@ -2271,7 +2857,7 @@
         el.brandIcon.textContent = "単";
         el.brandIcon.style.backgroundColor = "#2c4364";
         el.brandTitle.textContent = "スライド単語帳";
-        el.brandSubtitle.textContent = "古文単語315 ＆ 英語句動詞100";
+        el.brandSubtitle.textContent = "古文単語・古文敬語・英語句動詞";
 
       } else {
         const cfg = getDeckConfig();
@@ -2282,6 +2868,11 @@
         el.brandIcon.style.backgroundColor = cfg.iconBg;
         el.brandTitle.textContent = cfg.title;
         el.brandSubtitle.textContent = cfg.subtitle;
+        if (QUIZ_DECK_META[state.activeDeck]) {
+          el.tabQuiz.classList.remove("hidden");
+        } else {
+          el.tabQuiz.classList.add("hidden");
+        }
       }
     }
 
@@ -2289,30 +2880,78 @@
       state.view = view;
       updateHeaderChrome();
 
+      const activeTabCls = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#2c4364] shadow-sm flex items-center gap-1.5";
+      const idleTabCls = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+
+      el.viewHome.classList.add("hidden");
+      el.viewStudy.classList.add("hidden");
+      el.viewList.classList.add("hidden");
+      el.viewQuiz.classList.add("hidden");
+
       if (view === "home") {
         el.viewHome.classList.remove("hidden");
-        el.viewStudy.classList.add("hidden");
-        el.viewList.classList.add("hidden");
         renderHome();
       } else if (view === "study") {
-        el.viewHome.classList.add("hidden");
         el.viewStudy.classList.remove("hidden");
-        el.viewList.classList.add("hidden");
-        el.tabStudy.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#2c4364] shadow-sm flex items-center gap-1.5";
-        el.tabList.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+        el.tabStudy.className = activeTabCls;
+        el.tabList.className = idleTabCls;
+        if (QUIZ_DECK_META[state.activeDeck]) el.tabQuiz.className = idleTabCls;
         renderStudy();
+      } else if (view === "quiz") {
+        el.viewQuiz.classList.remove("hidden");
+        el.tabStudy.className = idleTabCls;
+        el.tabList.className = idleTabCls;
+        el.tabQuiz.className = activeTabCls;
+        updateHeaderAndSummary();
+        if (quizState.queue.length === 0 || quizState.deckKey !== state.activeDeck) {
+          startQuiz("all", null, false);
+        } else {
+          renderQuiz();
+        }
       } else {
-        el.viewHome.classList.add("hidden");
-        el.viewStudy.classList.add("hidden");
         el.viewList.classList.remove("hidden");
-        el.tabList.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#2c4364] shadow-sm flex items-center gap-1.5";
-        el.tabStudy.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+        el.tabList.className = activeTabCls;
+        el.tabStudy.className = idleTabCls;
+        if (QUIZ_DECK_META[state.activeDeck]) el.tabQuiz.className = idleTabCls;
         renderList();
       }
     }
 
     el.tabStudy.addEventListener("click", () => switchView("study"));
     el.tabList.addEventListener("click", () => switchView("list"));
+    el.tabQuiz.addEventListener("click", () => switchView("quiz"));
+    el.quizModeBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-quiz-mode]");
+      if (!btn) return;
+      startQuiz(btn.getAttribute("data-quiz-mode"), null, false);
+    });
+    el.quizChoices.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-quiz-choice]");
+      if (!btn) return;
+      answerQuizSingle(parseInt(btn.getAttribute("data-quiz-choice"), 10));
+    });
+    el.quizVerbChoices.addEventListener("click", (e) => {
+      if (quizState.answered) return;
+      const btn = e.target.closest("[data-verb-val]");
+      if (!btn) return;
+      quizState.selectedVerb = btn.getAttribute("data-verb-val");
+      updateDualChoiceStyles();
+    });
+    el.quizPrepChoices.addEventListener("click", (e) => {
+      if (quizState.answered) return;
+      const btn = e.target.closest("[data-prep-val]");
+      if (!btn) return;
+      quizState.selectedPrep = btn.getAttribute("data-prep-val");
+      updateDualChoiceStyles();
+    });
+    el.btnQuizSubmitDual.addEventListener("click", submitQuizDual);
+    el.btnQuizNext.addEventListener("click", nextQuizQuestion);
+    el.btnQuizShuffle.addEventListener("click", () => {
+      startQuiz(quizState.mode, null, true);
+      showToast("演習問題をシャッフルしました");
+    });
+    el.btnQuizRestart.addEventListener("click", () => startQuiz(quizState.mode, null, true));
+    el.btnQuizRetryMissed.addEventListener("click", () => startQuiz(quizState.mode, quizState.missed, true));
 
     el.filterRange.addEventListener("change", () => {
       state.range = el.filterRange.value;
@@ -2472,7 +3111,137 @@
       if (!DECK_CONFIGS[deckKey]) return;
       state.activeDeck = deckKey;
       try { localStorage.setItem("slide_active_deck", deckKey); } catch (_) {}
+      // ==================== BACKUP & TRANSFER (引き継ぎコード / JSON) ====================
+    function buildBackupPayload() {
+      const decks = {};
+      Object.keys(DECK_CONFIGS).forEach((key) => {
+        const storageKey = DECK_CONFIGS[key].storageKey;
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (raw) decks[storageKey] = JSON.parse(raw);
+        } catch (_) {}
+      });
+      return {
+        app: "slide_vocab",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        decks
+      };
+    }
+
+    function encodeBackupCode(payload) {
+      const jsonStr = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return "SLIDE1:" + btoa(bin);
+    }
+
+    function decodeBackupText(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) throw new Error("empty");
+      if (trimmed.startsWith("SLIDE1:")) {
+        const bin = atob(trimmed.slice(7).trim());
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const jsonStr = new TextDecoder().decode(bytes);
+        return JSON.parse(jsonStr);
+      }
+      return JSON.parse(trimmed);
+    }
+
+    function restoreFromBackupObject(obj) {
+      if (!obj || typeof obj !== "object" || !obj.decks || typeof obj.decks !== "object") {
+        throw new Error("invalid");
+      }
+      const validKeys = new Set(Object.values(DECK_CONFIGS).map((c) => c.storageKey));
+      let restoredDecks = 0;
+      Object.keys(obj.decks).forEach((storageKey) => {
+        if (!validKeys.has(storageKey)) return;
+        const val = obj.decks[storageKey];
+        if (val && typeof val === "object") {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(val));
+            restoredDecks++;
+          } catch (_) {}
+        }
+      });
+      if (restoredDecks === 0) throw new Error("no_decks");
+
       loadStorage();
+      buildDeck();
+      updateHeaderAndSummary();
+      if (state.view === "home") renderHome();
+      else if (state.view === "study") renderStudy();
+      else if (state.view === "list") renderList();
+      else if (state.view === "quiz") renderQuiz();
+
+      el.importCodeInput.value = "";
+      el.modalReset.classList.add("hidden");
+      showToast(`学習記録を復元しました（${restoredDecks}冊分）`);
+    }
+
+    async function copyBackupCode() {
+      const code = encodeBackupCode(buildBackupPayload());
+      el.importCodeInput.value = code;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          el.importCodeInput.select();
+          document.execCommand("copy");
+        }
+        showToast("引き継ぎコードをコピーしました（メモ等に保存してください）");
+      } catch (_) {
+        el.importCodeInput.select();
+        showToast("入力欄に表示されたコードをコピーしてください");
+      }
+    }
+
+    function downloadBackupFile() {
+      const payload = buildBackupPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      a.href = url;
+      a.download = `vocab-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("バックアップファイルを保存しました");
+    }
+
+    el.btnExportCode.addEventListener("click", copyBackupCode);
+    el.btnExportFile.addEventListener("click", downloadBackupFile);
+    el.btnImportCode.addEventListener("click", () => {
+      try {
+        const obj = decodeBackupText(el.importCodeInput.value);
+        restoreFromBackupObject(obj);
+      } catch (_) {
+        showToast("引き継ぎコードの形式が正しくありません");
+      }
+    });
+    el.btnImportFile.addEventListener("click", () => el.importFileInput.click());
+    el.importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = decodeBackupText(String(reader.result || ""));
+          restoreFromBackupObject(obj);
+        } catch (_) {
+          showToast("バックアップファイルを読み込めませんでした");
+        }
+        el.importFileInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    loadStorage();
       applyDeckUI();
       buildDeck();
       switchView(targetView);
