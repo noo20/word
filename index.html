@@ -731,6 +731,7 @@
           </button>
           <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
         </div>
+        <p id="backup-status-msg" class="hidden text-[11px] font-bold rounded-lg px-2.5 py-1.5 leading-snug"></p>
       </div>
 
       <!-- Reset Section -->
@@ -1467,6 +1468,7 @@
       btnImportCode: document.getElementById("btn-import-code"),
       btnImportFile: document.getElementById("btn-import-file"),
       importFileInput: document.getElementById("import-file-input"),
+      backupStatusMsg: document.getElementById("backup-status-msg"),
 
       filterRange: document.getElementById("filter-range"),
       filterStatus: document.getElementById("filter-status"),
@@ -3080,15 +3082,54 @@
       if (!DECK_CONFIGS[deckKey]) return;
       state.activeDeck = deckKey;
       try { localStorage.setItem("slide_active_deck", deckKey); } catch (_) {}
-      // ==================== BACKUP & TRANSFER (引き継ぎコード / JSON) ====================
+      loadStorage();
+      applyDeckUI();
+      buildDeck();
+      switchView(targetView);
+    }
+
+    el.btnGoHome.addEventListener("click", () => switchView("home"));
+
+    el.homeDeckGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-open-deck]");
+      if (!btn) return;
+      openDeck(btn.dataset.openDeck, btn.dataset.openView || "study");
+    });
+
+    el.btnSpeakFront.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.deckIndex < state.deck.length) {
+        speakEnglish(state.deck[state.deckIndex].word);
+      }
+    });
+
+    // Init (open Home Screen first)
+    loadStorage();
+    applyDeckUI();
+    lucide.createIcons();
+    // ==================== BACKUP & TRANSFER (引き継ぎコード / JSON) ====================
+    function showBackupStatus(msg, isError = false) {
+      if (!el.backupStatusMsg) return;
+      el.backupStatusMsg.textContent = msg;
+      el.backupStatusMsg.className = isError
+        ? "text-[11px] font-bold rounded-lg px-2.5 py-1.5 leading-snug bg-rose-50 text-rose-700 border border-rose-200"
+        : "text-[11px] font-bold rounded-lg px-2.5 py-1.5 leading-snug bg-emerald-50 text-emerald-800 border border-emerald-200";
+    }
+
     function buildBackupPayload() {
       const decks = {};
       Object.keys(DECK_CONFIGS).forEach((key) => {
         const storageKey = DECK_CONFIGS[key].storageKey;
         try {
           const raw = localStorage.getItem(storageKey);
-          if (raw) decks[storageKey] = JSON.parse(raw);
-        } catch (_) {}
+          if (raw) {
+            decks[storageKey] = JSON.parse(raw);
+          } else {
+            decks[storageKey] = { records: {}, starred: {} };
+          }
+        } catch (_) {
+          decks[storageKey] = { records: {}, starred: {} };
+        }
       });
       return {
         app: "slide_vocab",
@@ -3102,7 +3143,9 @@
       const jsonStr = JSON.stringify(payload);
       const bytes = new TextEncoder().encode(jsonStr);
       let bin = "";
-      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
       return "SLIDE1:" + btoa(bin);
     }
 
@@ -3146,41 +3189,58 @@
       else if (state.view === "quiz") renderQuiz();
 
       el.importCodeInput.value = "";
-      el.modalReset.classList.add("hidden");
+      showBackupStatus(`✓ 学習記録を復元しました（${restoredDecks}冊分）`, false);
       showToast(`学習記録を復元しました（${restoredDecks}冊分）`);
     }
 
     async function copyBackupCode() {
-      const code = encodeBackupCode(buildBackupPayload());
-      el.importCodeInput.value = code;
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(code);
-        } else {
+        const code = encodeBackupCode(buildBackupPayload());
+        el.importCodeInput.value = code;
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+            copied = true;
+          }
+        } catch (_) {}
+
+        if (!copied) {
+          el.importCodeInput.focus();
           el.importCodeInput.select();
-          document.execCommand("copy");
+          el.importCodeInput.setSelectionRange(0, code.length);
+          try { copied = document.execCommand("copy"); } catch (_) {}
         }
-        showToast("引き継ぎコードをコピーしました（メモ等に保存してください）");
-      } catch (_) {
-        el.importCodeInput.select();
-        showToast("入力欄に表示されたコードをコピーしてください");
+
+        if (copied) {
+          showBackupStatus("✓ 引き継ぎコードをコピーしました！メモ帳等に貼って保管してください。", false);
+          showToast("引き継ぎコードをコピーしました");
+        } else {
+          showBackupStatus("入力欄にコードを表示しました。全選択してコピーしてください。", false);
+        }
+      } catch (err) {
+        showBackupStatus("コードの作成に失敗しました。", true);
       }
     }
 
     function downloadBackupFile() {
-      const payload = buildBackupPayload();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const d = new Date();
-      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-      a.href = url;
-      a.download = `vocab-backup-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("バックアップファイルを保存しました");
+      try {
+        const payload = buildBackupPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+        a.href = url;
+        a.download = `vocab-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showBackupStatus("✓ バックアップファイルを保存しました。", false);
+      } catch (err) {
+        showBackupStatus("ファイル保存に失敗しました。コードコピーをお試しください。", true);
+      }
     }
 
     el.btnExportCode.addEventListener("click", copyBackupCode);
@@ -3190,7 +3250,7 @@
         const obj = decodeBackupText(el.importCodeInput.value);
         restoreFromBackupObject(obj);
       } catch (_) {
-        showToast("引き継ぎコードの形式が正しくありません");
+        showBackupStatus("コードの形式が正しくありません。SLIDE1: から始まる全文を貼り付けてください。", true);
       }
     });
     el.btnImportFile.addEventListener("click", () => el.importFileInput.click());
@@ -3203,38 +3263,13 @@
           const obj = decodeBackupText(String(reader.result || ""));
           restoreFromBackupObject(obj);
         } catch (_) {
-          showToast("バックアップファイルを読み込めませんでした");
+          showBackupStatus("バックアップファイルを読み込めませんでした。", true);
         }
         el.importFileInput.value = "";
       };
       reader.readAsText(file);
     });
 
-    loadStorage();
-      applyDeckUI();
-      buildDeck();
-      switchView(targetView);
-    }
-
-    el.btnGoHome.addEventListener("click", () => switchView("home"));
-
-    el.homeDeckGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-open-deck]");
-      if (!btn) return;
-      openDeck(btn.dataset.openDeck, btn.dataset.openView || "study");
-    });
-
-    el.btnSpeakFront.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (state.deckIndex < state.deck.length) {
-        speakEnglish(state.deck[state.deckIndex].word);
-      }
-    });
-
-    // Init (open Home Screen first)
-    loadStorage();
-    applyDeckUI();
-    lucide.createIcons();
     switchView("home");
   </script>
 </body>
